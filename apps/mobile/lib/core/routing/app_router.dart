@@ -12,6 +12,7 @@ import 'package:qyenos/features/auth/presentation/screens/account_recovery_scree
 import 'package:qyenos/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:qyenos/features/auth/presentation/screens/phone_auth_screen.dart';
 import 'package:qyenos/features/auth/presentation/screens/role_selection_screen.dart';
+import 'package:qyenos/features/farm/presentation/screens/farmer_onboarding_stepper_screen.dart';
 import 'package:qyenos/features/profile/presentation/screens/public_profile_screen.dart';
 import 'package:qyenos/features/profile/presentation/screens/settings_screen.dart';
 
@@ -103,8 +104,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: 'farm',
-            builder: (context, state) =>
-                const _PlaceholderScreen(title: 'Create Farm'),
+            builder: (context, state) => FarmerOnboardingStepperScreen(
+              onCompleted: () => context.go(QyRoutes.home),
+            ),
           ),
         ],
       ),
