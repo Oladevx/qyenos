@@ -3,6 +3,7 @@
 // Run with: flutter run --flavor staging -t lib/main_staging.dart
 
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
@@ -26,7 +27,9 @@ void main() async {
   }
 
   await Hive.initFlutter();
-  await Workmanager().initialize(workManagerCallbackDispatcher, isInDebugMode: false);
+  if (!kIsWeb) {
+    await Workmanager().initialize(workManagerCallbackDispatcher, isInDebugMode: false);
+  }
   await OfflineQueue.instance.initialize();
 
   runApp(const ProviderScope(child: QyenosApp()));

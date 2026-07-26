@@ -10,6 +10,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:workmanager/workmanager.dart';
 
@@ -157,6 +158,7 @@ class OfflineQueue {
   }
 
   void _registerWorkManager() {
+    if (kIsWeb) return;
     Workmanager().registerPeriodicTask(
       _workManagerTaskName,
       _workManagerTaskName,

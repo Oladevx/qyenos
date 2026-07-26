@@ -32,7 +32,7 @@ String? routeGuard(
   final isOnOnboarding = state.matchedLocation.startsWith('/onboarding');
 
   // Not authenticated → send to auth
-  if (!isAuthenticated && !isOnAuthPath && !isOnSplash) {
+  if (!isAuthenticated && !isOnAuthPath) {
     return QyRoutes.auth;
   }
 
