@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:qyenos/core/di/app_providers.dart';
 import 'package:qyenos/core/routing/route_guards.dart';
 import 'package:qyenos/features/auth/presentation/screens/phone_auth_screen.dart';
+import 'package:qyenos/features/auth/presentation/screens/role_selection_screen.dart';
 
 // ── Route Constants ───────────────────────────────────────────
 
@@ -78,8 +79,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: 'role',
-            builder: (context, state) =>
-                const _PlaceholderScreen(title: 'Role Selection'),
+            builder: (context, state) => const RoleSelectionScreen(),
           ),
         ],
       ),
@@ -87,8 +87,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // ── Onboarding ─────────────────────────────────────────
       GoRoute(
         path: QyRoutes.onboarding,
-        builder: (context, state) =>
-            const _PlaceholderScreen(title: 'Onboarding'),
+        builder: (context, state) => const RoleSelectionScreen(),
         routes: [
           GoRoute(
             path: 'farm',

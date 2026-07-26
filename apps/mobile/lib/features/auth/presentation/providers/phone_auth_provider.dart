@@ -6,7 +6,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:qyenos/core/config/app_config.dart';
 import 'package:qyenos/core/services/analytics_service.dart';
 import 'package:qyenos/features/auth/domain/models/phone_auth_state.dart';
 
