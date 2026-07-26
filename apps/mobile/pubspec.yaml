@@ -37,6 +37,7 @@ dependencies:
 
   # ── Functional Programming ───────────────────────────────────
   fpdart: ^1.1.0
+  logging: ^1.2.0
 
   # ── Local Cache ──────────────────────────────────────────────
   # Hive for offline queue + simple key-value cache (schema-free, no codegen)
