@@ -1,0 +1,62 @@
+rules_version = '2';
+
+// ============================================================
+// QYENOS — Cloud Storage Security Rules
+// ============================================================
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // ── Helper functions ──────────────────────────────────────
+
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return request.auth.uid == uid;
+    }
+
+    function isImage() {
+      return request.resource.contentType.matches('image/.*');
+    }
+
+    function isFileSizeValid(maxMb) {
+      return request.resource.size <= maxMb * 1024 * 1024;
+    }
+
+    // ── DEFAULT DENY ─────────────────────────────────────────
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // ── User profile images ───────────────────────────────────
+    // Added in Loop 026 — Auth / Profile
+    match /users/{uid}/profile/{fileName} {
+      allow read: if isAuth();
+      allow write: if isOwner(uid) && isImage() && isFileSizeValid(5);
+    }
+
+    // ── Farm images ──────────────────────────────────────────
+    // Added in Loop 040 — Onboarding / Farm
+    match /farms/{farmId}/images/{fileName} {
+      allow read: if isAuth();
+      // Write is controlled via owner check through Cloud Function
+      allow write: if isAuth() && isImage() && isFileSizeValid(10);
+    }
+
+    // ── Disease detection uploads ────────────────────────────
+    // Added in Loop 155 — Disease Detection
+    match /disease_reports/{reportId}/{fileName} {
+      allow read: if isAuth();
+      allow write: if isAuth() && isImage() && isFileSizeValid(15);
+    }
+
+    // ── Marketplace listing images ───────────────────────────
+    // Added in Loop 115 — Farmer Marketplace
+    match /marketplace/{listingId}/images/{fileName} {
+      allow read: if true; // Public once published (status check done in app)
+      allow write: if isAuth() && isImage() && isFileSizeValid(10);
+    }
+  }
+}

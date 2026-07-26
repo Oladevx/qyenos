@@ -1,0 +1,211 @@
+// QYENOS — Core Routing: GoRouter Configuration
+// Central router with shell route (bottom nav), auth guard, and role guard.
+// All route names are constants — never use raw strings.
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:qyenos/core/di/app_providers.dart';
+import 'package:qyenos/core/routing/route_guards.dart';
+
+// ── Route Constants ───────────────────────────────────────────
+
+abstract final class QyRoutes {
+  // Auth
+  static const String splash = '/';
+  static const String auth = '/auth';
+  static const String phoneEntry = '/auth/phone';
+  static const String otpVerify = '/auth/otp';
+  static const String googleSignIn = '/auth/google';
+  static const String roleSelection = '/auth/role';
+
+  // Onboarding
+  static const String onboarding = '/onboarding';
+  static const String farmCreate = '/onboarding/farm';
+
+  // Main shell
+  static const String home = '/home';
+  static const String markets = '/markets';
+  static const String aiAdvisor = '/ai';
+  static const String calendar = '/calendar';
+  static const String profile = '/profile';
+
+  // Features
+  static const String weatherDetail = '/weather';
+  static const String cropRecommendation = '/crop-recommendation';
+  static const String cropRecommendationResult = '/crop-recommendation/result';
+  static const String buyerMatches = '/markets/matches';
+  static const String demandDetail = '/markets/demands/:demandId';
+  static const String notifications = '/notifications';
+  static const String settings = '/settings';
+}
+
+// ── Router Provider ───────────────────────────────────────────
+
+final appRouterProvider = Provider<GoRouter>((ref) {
+  final authState = ref.watch(authStateProvider);
+
+  return GoRouter(
+    initialLocation: QyRoutes.splash,
+    refreshListenable: RouterNotifier(ref),
+    redirect: (context, state) => routeGuard(state, authState),
+    routes: [
+      // ── Splash ─────────────────────────────────────────────
+      GoRoute(
+        path: QyRoutes.splash,
+        builder: (context, state) => const _SplashPlaceholder(),
+      ),
+
+      // ── Auth ───────────────────────────────────────────────
+      GoRoute(
+        path: QyRoutes.auth,
+        builder: (context, state) => const _PlaceholderScreen(title: 'Auth'),
+        routes: [
+          GoRoute(
+            path: 'phone',
+            builder: (context, state) =>
+                const _PlaceholderScreen(title: 'Phone Entry'),
+          ),
+          GoRoute(
+            path: 'otp',
+            builder: (context, state) =>
+                const _PlaceholderScreen(title: 'OTP Verify'),
+          ),
+          GoRoute(
+            path: 'google',
+            builder: (context, state) =>
+                const _PlaceholderScreen(title: 'Google Sign In'),
+          ),
+          GoRoute(
+            path: 'role',
+            builder: (context, state) =>
+                const _PlaceholderScreen(title: 'Role Selection'),
+          ),
+        ],
+      ),
+
+      // ── Onboarding ─────────────────────────────────────────
+      GoRoute(
+        path: QyRoutes.onboarding,
+        builder: (context, state) =>
+            const _PlaceholderScreen(title: 'Onboarding'),
+        routes: [
+          GoRoute(
+            path: 'farm',
+            builder: (context, state) =>
+                const _PlaceholderScreen(title: 'Create Farm'),
+          ),
+        ],
+      ),
+
+      // ── Main Shell (Bottom Nav) ─────────────────────────────
+      ShellRoute(
+        builder: (context, state, child) => _MainShell(child: child),
+        routes: [
+          GoRoute(
+            path: QyRoutes.home,
+            builder: (context, state) =>
+                const _PlaceholderScreen(title: 'Home Dashboard'),
+          ),
+          GoRoute(
+            path: QyRoutes.markets,
+            builder: (context, state) =>
+                const _PlaceholderScreen(title: 'Markets'),
+            routes: [
+              GoRoute(
+                path: 'matches',
+                builder: (context, state) =>
+                    const _PlaceholderScreen(title: 'Buyer Matches'),
+              ),
+              GoRoute(
+                path: 'demands/:demandId',
+                builder: (context, state) => _PlaceholderScreen(
+                  title: 'Demand: ${state.pathParameters['demandId']}',
+                ),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: QyRoutes.aiAdvisor,
+            builder: (context, state) =>
+                const _PlaceholderScreen(title: 'AI Farm Advisor'),
+          ),
+          GoRoute(
+            path: QyRoutes.calendar,
+            builder: (context, state) =>
+                const _PlaceholderScreen(title: 'Planting Calendar'),
+          ),
+          GoRoute(
+            path: QyRoutes.profile,
+            builder: (context, state) =>
+                const _PlaceholderScreen(title: 'Profile'),
+          ),
+        ],
+      ),
+
+      // ── Standalone Feature Routes ───────────────────────────
+      GoRoute(
+        path: QyRoutes.notifications,
+        builder: (context, state) =>
+            const _PlaceholderScreen(title: 'Notifications'),
+      ),
+      GoRoute(
+        path: QyRoutes.settings,
+        builder: (context, state) =>
+            const _PlaceholderScreen(title: 'Settings'),
+      ),
+      GoRoute(
+        path: QyRoutes.cropRecommendation,
+        builder: (context, state) =>
+            const _PlaceholderScreen(title: 'Crop Recommendation'),
+      ),
+    ],
+  );
+});
+
+// ── Router Notifier (for auth state refreshes) ────────────────
+
+class RouterNotifier extends ChangeNotifier {
+  RouterNotifier(this._ref) {
+    _ref.listen(authStateProvider, (_, __) => notifyListeners());
+  }
+  final Ref _ref;
+}
+
+// ── Main Shell ────────────────────────────────────────────────
+
+class _MainShell extends StatelessWidget {
+  const _MainShell({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    // Bottom navigation shell — replaced with full implementation in Loop 237
+    return Scaffold(body: child);
+  }
+}
+
+// ── Placeholder Screens (replaced per feature loop) ──────────
+
+class _SplashPlaceholder extends StatelessWidget {
+  const _SplashPlaceholder();
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+}
+
+class _PlaceholderScreen extends StatelessWidget {
+  const _PlaceholderScreen({required this.title});
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(title)),
+        body: Center(
+          child: Text(title, style: Theme.of(context).textTheme.headlineMedium),
+        ),
+      );
+}

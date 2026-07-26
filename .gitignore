@@ -1,0 +1,77 @@
+# Dart / Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+*.g.dart
+*.freezed.dart
+*.mocks.dart
+.pub-cache/
+.pub/
+
+# Android
+apps/mobile/android/.gradle/
+apps/mobile/android/local.properties
+apps/mobile/android/key.properties
+apps/mobile/android/app/google-services.json
+apps/mobile/android/app/debug.keystore
+
+# iOS
+apps/mobile/ios/Pods/
+apps/mobile/ios/Runner.xcworkspace/
+apps/mobile/ios/GoogleService-Info.plist
+apps/mobile/ios/.symlinks/
+
+# Web
+apps/mobile/web/
+
+# Firebase
+apps/mobile/lib/firebase_options_dev.dart
+apps/mobile/lib/firebase_options_staging.dart
+apps/mobile/lib/firebase_options_prod.dart
+.firebase/
+.firebaserc.local
+
+# Node / Functions
+functions/node_modules/
+functions/lib/
+cloud_run/node_modules/
+cloud_run/dist/
+node_modules/
+
+# Web app
+apps/web/node_modules/
+apps/web/.next/
+apps/web/.env.local
+apps/web/.env.development.local
+apps/web/.env.staging.local
+apps/web/.env.production.local
+
+# Environment / Secrets — NEVER COMMIT
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.keystore
+google-services.json
+GoogleService-Info.plist
+service-account*.json
+firebase_options_*.dart
+
+# IDE
+.idea/
+.vscode/settings.json
+*.iml
+*.ipr
+*.iws
+.DS_Store
+Thumbs.db
+
+# Coverage
+coverage/
+lcov.info
+
+# Melos
+.melos_tool/

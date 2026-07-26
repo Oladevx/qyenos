@@ -1,0 +1,113 @@
+name: qyenos
+description: The Intelligence Layer of African Agriculture — connecting farmers, buyers, and markets.
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # ── Firebase ──────────────────────────────────────────────────
+  firebase_core: ^3.6.0
+  firebase_auth: ^5.3.1
+  cloud_firestore: ^5.4.4
+  firebase_storage: ^12.3.3
+  firebase_messaging: ^15.1.3
+  firebase_app_check: ^0.3.1+3
+  firebase_analytics: ^11.3.3
+  firebase_crashlytics: ^4.1.3
+  firebase_performance: ^0.10.0+8
+  firebase_remote_config: ^5.1.3
+
+  # ── State Management ─────────────────────────────────────────
+  flutter_riverpod: ^2.6.1
+  riverpod_annotation: ^2.6.1
+
+  # ── Routing ──────────────────────────────────────────────────
+  go_router: ^14.6.2
+
+  # ── Code Generation ──────────────────────────────────────────
+  freezed_annotation: ^2.4.4
+  json_annotation: ^4.9.0
+
+  # ── Functional Programming ───────────────────────────────────
+  fpdart: ^1.1.0
+
+  # ── Local Cache ──────────────────────────────────────────────
+  # Hive for offline queue + simple key-value cache (schema-free, no codegen)
+  # Isar will be added when it resolves the analyzer/freezed version conflict
+  hive_flutter: ^1.1.0
+
+  # ── Geo ──────────────────────────────────────────────────────
+  geoflutterfire_plus: ^0.0.32   # geohash geo-queries — Firestore v5 compatible
+
+  # ── Network ──────────────────────────────────────────────────
+  connectivity_plus: ^6.1.0
+  dio: ^5.7.0
+
+  # ── Background Work ──────────────────────────────────────────
+  workmanager: ^0.5.2
+
+  # ── Maps ─────────────────────────────────────────────────────
+  google_maps_flutter: ^2.9.0
+
+  # ── Media ────────────────────────────────────────────────────
+  image_picker: ^1.1.2
+  cached_network_image: ^3.4.1
+  flutter_svg: ^2.0.10+1
+
+  # ── Permissions ──────────────────────────────────────────────
+  permission_handler: ^11.3.1
+
+  # ── Typography (Google Fonts) ─────────────────────────────────
+  google_fonts: ^6.2.1
+
+  # ── Utilities ────────────────────────────────────────────────
+  package_info_plus: ^8.1.1
+  shared_preferences: ^2.3.2
+  intl: ^0.20.0
+  equatable: ^2.0.5
+  uuid: ^4.5.1
+  path_provider: ^2.1.5
+  url_launcher: ^6.3.1
+  qr_flutter: ^4.1.0
+  mobile_scanner: ^5.2.3
+  lottie: ^3.1.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # ── Code Generation ──────────────────────────────────────────
+  build_runner: ^2.4.13
+  riverpod_generator: ^2.6.1
+  freezed: ^2.5.7
+  json_serializable: ^6.8.0
+  # Note: isar_generator removed — Isar 3.x conflicts with freezed 2.5.7 (analyzer version clash)
+  # Will be added back when Isar v4 stable is released or freezed updates
+
+  # ── Testing ──────────────────────────────────────────────────
+  mocktail: ^1.0.4
+  fake_cloud_firestore: ^3.0.2
+  firebase_auth_mocks: ^0.14.0
+
+  # ── Linting ──────────────────────────────────────────────────
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+
+  generate: true  # enables flutter gen-l10n
+
+  assets:
+    - assets/images/
+    - assets/icons/
+    - assets/animations/
+    - assets/data/
+
+  # fonts: [] — Google Fonts loaded via package (no local font files needed)

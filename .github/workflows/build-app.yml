@@ -1,0 +1,92 @@
+name: Build App
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      flavor:
+        description: 'Build flavor'
+        required: true
+        default: 'staging'
+        type: choice
+        options: [dev, staging, prod]
+
+jobs:
+  build-android:
+    name: Build Android AAB
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.0'
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run code generation
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Decode keystore
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > android/app/qyenos-release.keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+
+      - name: Create key.properties
+        run: |
+          cat > android/key.properties << EOF
+          storePassword=${{ secrets.KEYSTORE_PASSWORD }}
+          keyPassword=${{ secrets.KEY_PASSWORD }}
+          keyAlias=${{ secrets.KEY_ALIAS }}
+          storeFile=qyenos-release.keystore
+          EOF
+
+      - name: Build Release AAB (Prod flavor)
+        run: |
+          flutter build appbundle \
+            --flavor prod \
+            -t lib/main_prod.dart \
+            --release
+
+      - name: Upload AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: qyenos-release-aab
+          path: apps/mobile/build/app/outputs/bundle/prodRelease/app-prod-release.aab
+          retention-days: 30
+
+  build-ios:
+    name: Build iOS IPA (Codemagic)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Codemagic Build
+        run: |
+          curl -H "Content-Type: application/json" \
+               -H "x-auth-token: ${{ secrets.CODEMAGIC_API_TOKEN }}" \
+               --data '{
+                 "appId": "${{ secrets.CODEMAGIC_APP_ID }}",
+                 "workflowId": "ios-prod-release",
+                 "branch": "${{ github.ref_name }}"
+               }' \
+               https://api.codemagic.io/builds
+        env:
+          CODEMAGIC_API_TOKEN: ${{ secrets.CODEMAGIC_API_TOKEN }}
+          CODEMAGIC_APP_ID: ${{ secrets.CODEMAGIC_APP_ID }}

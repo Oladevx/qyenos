@@ -1,0 +1,54 @@
+{
+  "indexes": [
+    // ── Representative indexes — full list grows per loop ──
+    // Loop 032: buyerDemands — crop type + harvest window + status
+    {
+      "collectionGroup": "buyerDemands",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "cropType", "order": "ASCENDING" },
+        { "fieldPath": "harvestWindowStart", "order": "ASCENDING" },
+        { "fieldPath": "status", "order": "ASCENDING" }
+      ]
+    },
+    // Loop 065: cropRecommendations — farmId + season + createdAt
+    {
+      "collectionGroup": "cropRecommendations",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "farmId", "order": "ASCENDING" },
+        { "fieldPath": "season", "order": "DESCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
+    },
+    // Loop 115: marketplaceListings — cropType + geohash + status
+    {
+      "collectionGroup": "marketplaceListings",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "cropType", "order": "ASCENDING" },
+        { "fieldPath": "geohash", "order": "ASCENDING" },
+        { "fieldPath": "status", "order": "ASCENDING" }
+      ]
+    },
+    // Loop 180: contracts — farmId + status
+    {
+      "collectionGroup": "contracts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "farmId", "order": "ASCENDING" },
+        { "fieldPath": "status", "order": "ASCENDING" }
+      ]
+    },
+    // Loop 180: contracts — buyerUid + status
+    {
+      "collectionGroup": "contracts",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "buyerUid", "order": "ASCENDING" },
+        { "fieldPath": "status", "order": "ASCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

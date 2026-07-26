@@ -1,0 +1,16 @@
+{
+  "projects": {
+    "default": "qyenos-dev"
+  },
+  "targets": {
+    "dev": {
+      "project": "qyenos-dev"
+    },
+    "staging": {
+      "project": "qyenos-staging"
+    },
+    "prod": {
+      "project": "qyenos-prod"
+    }
+  }
+}

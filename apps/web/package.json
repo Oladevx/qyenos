@@ -1,0 +1,10 @@
+{
+  "name": "qyenos-web",
+  "description": "QYENOS Government & Research Dashboard — Phase 4 placeholder",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "echo 'Web portal not yet implemented. Coming in Phase 4.'",
+    "build": "echo 'Web portal not yet implemented. Coming in Phase 4.'"
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "@@locale": "en",
+  "appName": "Qyenos",
+  "@appName": { "description": "Application name" },
+
+  "tagline": "The Intelligence Layer of African Agriculture",
+  "@tagline": { "description": "App tagline" },
+
+  "continueButton": "Continue",
+  "cancelButton": "Cancel",
+  "saveButton": "Save",
+  "retryButton": "Try Again",
+  "doneButton": "Done",
+  "nextButton": "Next",
+  "backButton": "Back",
+  "signOutButton": "Sign Out",
+  "submitButton": "Submit",
+
+  "loadingMessage": "Loading...",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "noInternetConnection": "No internet connection",
+  "syncingChanges": "Syncing your changes...",
+
+  "welcomeBack": "Welcome back",
+  "signIn": "Sign In",
+  "signInWithGoogle": "Continue with Google",
+  "signInWithPhone": "Continue with phone number",
+  "phoneNumber": "Phone number",
+  "enterOtp": "Enter verification code",
+  "otpSentTo": "Code sent to {phone}",
+  "@otpSentTo": {
+    "placeholders": {
+      "phone": { "type": "String" }
+    }
+  },
+
+  "iAmA": "I am a...",
+  "farmer": "Farmer",
+  "buyer": "Buyer / Aggregator",
+  "logisticsProvider": "Logistics Provider",
+  "cooperative": "Cooperative",
+  "roleDescription_farmer": "Grow crops and sell to buyers",
+  "roleDescription_buyer": "Source agricultural produce",
+  "roleDescription_logistics": "Transport goods between farmers and buyers",
+  "roleDescription_cooperative": "Manage a group of farmers",
+
+  "myFarms": "My Farms",
+  "addFarm": "Add Farm",
+  "farmName": "Farm name",
+  "farmSize": "Farm size (hectares)",
+  "farmLocation": "Farm location",
+  "pinFarmOnMap": "Pin your farm on the map",
+  "primaryCrops": "Primary crops",
+
+  "cropRecommendation": "Crop Recommendation",
+  "getCropAdvice": "Get AI crop advice",
+  "whatCropDoYouGrow": "What do you currently grow?",
+  "howLargeIsYourFarm": "How large is your farm?",
+  "whatIsYourTargetSeason": "What is your target season?",
+  "generatingRecommendations": "Analyzing your farm...",
+  "recommendedCrops": "Recommended Crops",
+  "expectedRevenue": "Expected Revenue",
+  "expectedCost": "Expected Cost",
+  "roi": "ROI",
+  "riskScore": "Risk Score",
+  "aiInsightLabel": "AI Insight",
+  "riskDisclaimer": "This is an AI estimate. Actual results may vary. Consult your local extension officer.",
+
+  "weather": "Weather",
+  "todaysForecast": "Today's Forecast",
+  "plantingWindowOpen": "Planting window is open",
+  "plantingWindowClosed": "Planting window is closed",
+  "floodRisk": "Flood risk",
+  "droughtRisk": "Drought risk",
+
+  "plantingCalendar": "Planting Calendar",
+  "upcomingTasks": "Upcoming Tasks",
+  "prepare": "Prepare",
+  "plant": "Plant",
+  "fertilize": "Fertilize",
+  "harvest": "Harvest",
+
+  "markets": "Markets",
+  "buyerDemands": "Buyer Demands",
+  "postDemand": "Post Demand",
+  "cropType": "Crop type",
+  "quantity": "Quantity (kg)",
+  "pricePerKg": "Price per kg",
+  "harvestWindow": "Harvest window",
+  "matchesFound": "{count} matches found",
+  "@matchesFound": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+
+  "aiAdvisor": "AI Farm Advisor",
+  "askAnything": "Ask anything about your farm...",
+  "aiDisclaimer": "Qyenos AI provides general agricultural guidance. For financial or legal advice, consult a professional.",
+
+  "notifications": "Notifications",
+  "noNotifications": "No notifications yet",
+
+  "settings": "Settings",
+  "language": "Language",
+  "darkMode": "Dark Mode",
+  "aboutApp": "About Qyenos",
+  "version": "Version {version}",
+  "@version": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  }
+}

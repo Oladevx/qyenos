@@ -1,0 +1,59 @@
+rules_version = '2';
+
+// ============================================================
+// QYENOS — Firestore Security Rules
+// Default-deny baseline. Per-collection rules are added in the
+// same loop that creates the collection — never retrofitted.
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helper functions ────────────────────────────────────
+
+    /// Is the request from an authenticated user?
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    /// Does the authenticated user have the specified custom claim role?
+    /// Roles are set by Cloud Functions only — never by the client.
+    function hasRole(role) {
+      return isAuth() && request.auth.token.role == role;
+    }
+
+    /// Is the authenticated user the owner of this document?
+    function isOwner(uid) {
+      return isAuth() && request.auth.uid == uid;
+    }
+
+    /// Is the authenticated user an admin?
+    function isAdmin() {
+      return hasRole('admin');
+    }
+
+    /// Is the request coming from a verified Firebase App Check token?
+    /// Enforced on all write operations in production.
+    function hasAppCheck() {
+      return request.app != null;
+    }
+
+    // ── DEFAULT DENY ─────────────────────────────────────────
+    // Every collection must explicitly open its rules below.
+    // This catch-all must remain at the bottom of the outer block.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ── Per-collection rules are appended below as loops ship ──
+    // Example structure (DO NOT remove this comment block):
+    //
+    // match /users/{uid} {
+    //   allow read: if isOwner(uid) || isAdmin();
+    //   allow write: if isOwner(uid) && hasAppCheck();
+    // }
+    //
+    // Each collection rule is added in its feature loop and
+    // accompanied by a comment: "Added in Loop XXX — <feature>"
+  }
+}
