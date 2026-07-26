@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:qyenos/core/di/app_providers.dart';
 import 'package:qyenos/core/routing/route_guards.dart';
+import 'package:qyenos/features/auth/presentation/screens/phone_auth_screen.dart';
 
 // ── Route Constants ───────────────────────────────────────────
 
@@ -60,17 +61,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // ── Auth ───────────────────────────────────────────────
       GoRoute(
         path: QyRoutes.auth,
-        builder: (context, state) => const _PlaceholderScreen(title: 'Auth'),
+        builder: (context, state) => const PhoneAuthScreen(),
         routes: [
           GoRoute(
             path: 'phone',
-            builder: (context, state) =>
-                const _PlaceholderScreen(title: 'Phone Entry'),
+            builder: (context, state) => const PhoneAuthScreen(),
           ),
           GoRoute(
             path: 'otp',
-            builder: (context, state) =>
-                const _PlaceholderScreen(title: 'OTP Verify'),
+            builder: (context, state) => const PhoneAuthScreen(),
           ),
           GoRoute(
             path: 'google',
