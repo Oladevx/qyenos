@@ -10,6 +10,8 @@ import 'package:qyenos/features/farm/domain/entities/farm.dart';
 import 'package:qyenos/features/farm/domain/entities/farm_type.dart';
 import 'package:qyenos/features/farm/presentation/providers/farm_providers.dart';
 import 'package:qyenos/features/farm/presentation/screens/farm_edit_screen.dart';
+import 'package:qyenos/features/soil/presentation/screens/soil_profile_screen.dart';
+import 'package:qyenos/features/weather/presentation/screens/weather_screen.dart';
 
 class FarmDetailScreen extends ConsumerWidget {
   const FarmDetailScreen({super.key, required this.farmId});
@@ -144,28 +146,62 @@ class FarmDetailScreen extends ConsumerWidget {
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: QySpacing.md),
+            _buildActiveFeatureTile(
+              context,
+              icon: Icons.cloud_outlined,
+              title: 'Hyperlocal Weather Advisory',
+              subtitle: 'View live 7-day forecast & weather alerts',
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const WeatherScreen()),
+                );
+              },
+            ),
+            _buildActiveFeatureTile(
+              context,
+              icon: Icons.landscape_outlined,
+              title: 'Soil & Health Intelligence',
+              subtitle: 'pH, NPK levels, and fertilizer recommendations',
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const SoilProfileScreen()),
+                );
+              },
+            ),
             _buildFeatureTile(
               icon: Icons.psychology_outlined,
               title: 'AI Crop Recommendations',
-              subtitle: 'Coming Soon (Phase 5)',
+              subtitle: 'Coming Soon in Loop 149',
             ),
             _buildFeatureTile(
               icon: Icons.calendar_month_outlined,
               title: 'Planting & Harvest Calendar',
-              subtitle: 'Coming Soon (Phase 5)',
-            ),
-            _buildFeatureTile(
-              icon: Icons.cloud_outlined,
-              title: 'Hyperlocal Weather Advisory',
-              subtitle: 'Coming Soon (Phase 4)',
-            ),
-            _buildFeatureTile(
-              icon: Icons.landscape_outlined,
-              title: 'Soil & Satellite NDVI Intelligence',
-              subtitle: 'Coming Soon (Phase 4)',
+              subtitle: 'Coming Soon in Loop 176',
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildActiveFeatureTile(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Card(
+      margin: const EdgeInsets.only(bottom: QySpacing.md),
+      child: ListTile(
+        leading: CircleAvatar(
+          backgroundColor: QyColors.primary100,
+          child: Icon(icon, color: QyColors.primary700),
+        ),
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+        subtitle: Text(subtitle, style: const TextStyle(fontSize: 12, color: QyColors.neutral600)),
+        trailing: const Icon(Icons.chevron_right, color: QyColors.primary700),
+        onTap: onTap,
       ),
     );
   }
