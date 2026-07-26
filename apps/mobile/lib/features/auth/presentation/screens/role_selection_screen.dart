@@ -45,6 +45,9 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
     if (_selectedRole == UserRole.farmer) {
       // Navigate to Farmer Onboarding Stepper (Phase 3)
       context.go(QyRoutes.farmCreate);
+    } else if (_selectedRole == UserRole.buyer) {
+      // Navigate to Buyer Onboarding Stepper (Phase 4)
+      context.go(QyRoutes.buyerCreate);
     } else {
       // Direct to main dashboard for other roles
       ref.read(onboardingCompletedProvider.notifier).state = true;

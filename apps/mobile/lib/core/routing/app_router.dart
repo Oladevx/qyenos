@@ -12,8 +12,10 @@ import 'package:qyenos/features/auth/presentation/screens/account_recovery_scree
 import 'package:qyenos/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:qyenos/features/auth/presentation/screens/phone_auth_screen.dart';
 import 'package:qyenos/features/auth/presentation/screens/role_selection_screen.dart';
-import 'package:qyenos/features/farm/presentation/screens/farmer_onboarding_stepper_screen.dart';
+import 'package:qyenos/features/buyer/presentation/screens/buyer_dashboard_screen.dart';
+import 'package:qyenos/features/buyer/presentation/screens/buyer_onboarding_stepper_screen.dart';
 import 'package:qyenos/features/farm/presentation/screens/admin_farm_search_screen.dart';
+import 'package:qyenos/features/farm/presentation/screens/farmer_onboarding_stepper_screen.dart';
 import 'package:qyenos/features/profile/presentation/screens/public_profile_screen.dart';
 import 'package:qyenos/features/profile/presentation/screens/settings_screen.dart';
 
@@ -31,6 +33,8 @@ abstract final class QyRoutes {
   // Onboarding
   static const String onboarding = '/onboarding';
   static const String farmCreate = '/onboarding/farm';
+  static const String buyerCreate = '/onboarding/buyer';
+  static const String buyerDashboard = '/buyer/dashboard';
 
   // Main shell
   static const String home = '/home';
@@ -116,7 +120,25 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               },
             ),
           ),
+          GoRoute(
+            path: 'buyer',
+            builder: (context, state) => Consumer(
+              builder: (context, ref, child) {
+                return BuyerOnboardingStepperScreen(
+                  onCompleted: () {
+                    ref.read(onboardingCompletedProvider.notifier).state = true;
+                    context.go(QyRoutes.buyerDashboard);
+                  },
+                );
+              },
+            ),
+          ),
         ],
+      ),
+
+      GoRoute(
+        path: QyRoutes.buyerDashboard,
+        builder: (context, state) => const BuyerDashboardScreen(),
       ),
 
       // ── Main Shell (Bottom Nav) ─────────────────────────────
