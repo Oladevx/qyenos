@@ -8,6 +8,8 @@ import 'package:go_router/go_router.dart';
 
 import 'package:qyenos/core/di/app_providers.dart';
 import 'package:qyenos/core/routing/route_guards.dart';
+import 'package:qyenos/features/auth/presentation/screens/account_recovery_screen.dart';
+import 'package:qyenos/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:qyenos/features/auth/presentation/screens/phone_auth_screen.dart';
 import 'package:qyenos/features/auth/presentation/screens/role_selection_screen.dart';
 
@@ -80,6 +82,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'role',
             builder: (context, state) => const RoleSelectionScreen(),
+          ),
+          GoRoute(
+            path: 'forgot-password',
+            builder: (context, state) => const ForgotPasswordScreen(),
+          ),
+          GoRoute(
+            path: 'recovery',
+            builder: (context, state) => const AccountRecoveryScreen(),
           ),
         ],
       ),

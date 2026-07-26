@@ -1,10 +1,18 @@
-// QYENOS — Cloud Functions: Main Export Index
-// All Cloud Functions are exported from here.
+// QYENOS — Cloud Functions Main Index
 
-import { initializeApp } from 'firebase-admin/app';
+import * as admin from "firebase-admin";
 
-// Initialize Firebase Admin SDK once
-initializeApp();
+if (!admin.apps.length) {
+  admin.initializeApp();
+}
 
-// ── Auth Triggers ──────────────────────────────────────────────
-export { onAuthUserCreated } from './triggers/onAuthUserCreated';
+export { onAuthUserCreated } from "./triggers/onAuthUserCreated";
+export { setUserRole } from "./callables/setUserRole";
+export { deleteAccount } from "./callables/deleteAccount";
+export {
+  syncPhoneNumberChange,
+  validateReferralCode,
+  checkOtpRateLimit,
+  revokeDeviceSession,
+  submitAccountRecoveryRequest,
+} from "./callables/auxiliaryAuthCallables";
