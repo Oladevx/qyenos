@@ -13,6 +13,7 @@ import 'package:qyenos/features/auth/presentation/screens/forgot_password_screen
 import 'package:qyenos/features/auth/presentation/screens/phone_auth_screen.dart';
 import 'package:qyenos/features/auth/presentation/screens/role_selection_screen.dart';
 import 'package:qyenos/features/farm/presentation/screens/farmer_onboarding_stepper_screen.dart';
+import 'package:qyenos/features/farm/presentation/screens/admin_farm_search_screen.dart';
 import 'package:qyenos/features/profile/presentation/screens/public_profile_screen.dart';
 import 'package:qyenos/features/profile/presentation/screens/settings_screen.dart';
 
@@ -164,6 +165,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: QyRoutes.settings,
         builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: '/admin/farms',
+        builder: (context, state) => const AdminFarmSearchScreen(),
       ),
       GoRoute(
         path: QyRoutes.cropRecommendation,

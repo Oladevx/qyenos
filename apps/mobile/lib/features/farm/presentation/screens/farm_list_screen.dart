@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:qyenos/core/theme/design_tokens.dart';
+import 'package:qyenos/features/farm/data/utils/farm_csv_exporter.dart';
 import 'package:qyenos/features/farm/domain/entities/farm.dart';
 import 'package:qyenos/features/farm/domain/entities/farm_type.dart';
 import 'package:qyenos/features/farm/presentation/providers/farm_providers.dart';
@@ -16,17 +17,12 @@ class FarmListScreen extends ConsumerWidget {
   const FarmListScreen({super.key});
 
   void _exportCsv(BuildContext context, List<Farm> farms) {
-    // Loop 097: CSV export generation
-    final buffer = StringBuffer();
-    buffer.writeln('ID,Name,Type,Latitude,Longitude,SizeHectares,Country');
-    for (final f in farms) {
-      final escapedName = f.name.replaceAll('"', '""');
-      buffer.writeln('${f.id},"$escapedName",${f.type.name},${f.lat},${f.lng},${f.sizeHectares},${f.countryCode}');
-    }
+    // Loop 097: CSV export generation using RFC-4180 FarmCsvExporter
+    final csvContent = FarmCsvExporter.generateCsv(farms);
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Exported ${farms.length} farm records to CSV'),
+        content: Text('Exported ${farms.length} farm records to CSV (${csvContent.length} bytes)'),
         backgroundColor: QyColors.primary800,
       ),
     );
