@@ -12,6 +12,8 @@ import 'package:qyenos/features/auth/presentation/screens/account_recovery_scree
 import 'package:qyenos/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:qyenos/features/auth/presentation/screens/phone_auth_screen.dart';
 import 'package:qyenos/features/auth/presentation/screens/role_selection_screen.dart';
+import 'package:qyenos/features/profile/presentation/screens/public_profile_screen.dart';
+import 'package:qyenos/features/profile/presentation/screens/settings_screen.dart';
 
 // ── Route Constants ───────────────────────────────────────────
 
@@ -146,8 +148,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: QyRoutes.profile,
-            builder: (context, state) =>
-                const _PlaceholderScreen(title: 'Profile'),
+            builder: (context, state) => const PublicProfileScreen(uid: 'dev-authenticated-user'),
           ),
         ],
       ),
@@ -160,8 +161,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: QyRoutes.settings,
-        builder: (context, state) =>
-            const _PlaceholderScreen(title: 'Settings'),
+        builder: (context, state) => const SettingsScreen(),
       ),
       GoRoute(
         path: QyRoutes.cropRecommendation,
