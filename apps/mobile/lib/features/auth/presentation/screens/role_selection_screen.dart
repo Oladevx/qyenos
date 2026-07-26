@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:qyenos/core/di/app_providers.dart';
 import 'package:qyenos/core/routing/app_router.dart';
 import 'package:qyenos/core/theme/app_text_styles.dart';
 import 'package:qyenos/core/theme/design_tokens.dart';
@@ -46,6 +47,7 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
       context.go(QyRoutes.farmCreate);
     } else {
       // Direct to main dashboard for other roles
+      ref.read(onboardingCompletedProvider.notifier).state = true;
       context.go(QyRoutes.home);
     }
   }

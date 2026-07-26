@@ -105,8 +105,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: 'farm',
-            builder: (context, state) => FarmerOnboardingStepperScreen(
-              onCompleted: () => context.go(QyRoutes.home),
+            builder: (context, state) => Consumer(
+              builder: (context, ref, child) {
+                return FarmerOnboardingStepperScreen(
+                  onCompleted: () {
+                    ref.read(onboardingCompletedProvider.notifier).state = true;
+                    context.go(QyRoutes.home);
+                  },
+                );
+              },
             ),
           ),
         ],

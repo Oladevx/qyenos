@@ -10,22 +10,32 @@ import 'package:qyenos/core/routing/route_guards.dart';
 import 'package:qyenos/features/auth/domain/models/phone_auth_state.dart';
 import 'package:qyenos/features/auth/presentation/providers/phone_auth_provider.dart';
 
+// ── Onboarding State ──────────────────────────────────────────
+final onboardingCompletedProvider = StateProvider<bool>((ref) => false);
+
 // ── Auth State ────────────────────────────────────────────────
 // Loop 031 & 035: Watches FirebaseAuth.instance.authStateChanges() + PhoneAuthNotifier.
 
 final authStateProvider = StreamProvider<QyUser?>((ref) async* {
   final phoneState = ref.watch(phoneAuthProvider);
+  final hasCompletedOnboarding = ref.watch(onboardingCompletedProvider);
 
   // If Phone Auth just verified (or dev bypass verified), emit authenticated user
   if (phoneState.status == PhoneAuthStatus.verified) {
-    yield const QyUser(uid: 'dev-authenticated-user', hasCompletedOnboarding: false);
+    yield QyUser(
+      uid: 'dev-authenticated-user',
+      hasCompletedOnboarding: hasCompletedOnboarding,
+    );
     return;
   }
 
   // Otherwise listen to real FirebaseAuth stream
   await for (final user in FirebaseAuth.instance.authStateChanges()) {
     if (user != null) {
-      yield QyUser(uid: user.uid, hasCompletedOnboarding: false);
+      yield QyUser(
+        uid: user.uid,
+        hasCompletedOnboarding: hasCompletedOnboarding,
+      );
     } else {
       yield null;
     }

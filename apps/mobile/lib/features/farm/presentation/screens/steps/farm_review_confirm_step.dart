@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:qyenos/core/di/app_providers.dart';
 import 'package:qyenos/core/theme/app_text_styles.dart';
 import 'package:qyenos/core/theme/design_tokens.dart';
 import 'package:qyenos/core/widgets/qy_button.dart';
@@ -51,6 +52,7 @@ class _FarmReviewConfirmStepState extends ConsumerState<FarmReviewConfirmStep> {
 
     await ref.read(farmsListProvider.notifier).addFarm(newFarm);
     ref.read(farmDraftProvider.notifier).reset();
+    ref.read(onboardingCompletedProvider.notifier).state = true;
 
     if (!mounted) return;
     setState(() => _isSubmitting = false);
