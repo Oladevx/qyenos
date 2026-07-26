@@ -1,9 +1,11 @@
 // QYENOS — Auth Presentation Screens: RoleSelectionScreen
-// Loop 036: Select primary role after authentication.
+// Loop 036: Select primary role after authentication & route to role-specific onboarding or home.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import 'package:qyenos/core/routing/app_router.dart';
 import 'package:qyenos/core/theme/app_text_styles.dart';
 import 'package:qyenos/core/theme/design_tokens.dart';
 import 'package:qyenos/core/widgets/qy_button.dart';
@@ -34,17 +36,18 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
 
   Future<void> _submitRole() async {
     setState(() => _isLoading = true);
-    await Future<void>.delayed(const Duration(milliseconds: 600));
+    await Future<void>.delayed(const Duration(milliseconds: 400));
 
     if (!mounted) return;
     setState(() => _isLoading = false);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Selected role: ${_selectedRole.displayName}'),
-        backgroundColor: QyColors.primary800,
-      ),
-    );
+    if (_selectedRole == UserRole.farmer) {
+      // Navigate to Farmer Onboarding Stepper (Phase 3)
+      context.go(QyRoutes.farmCreate);
+    } else {
+      // Direct to main dashboard for other roles
+      context.go(QyRoutes.home);
+    }
   }
 
   @override
@@ -61,14 +64,18 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'How will you use QYENOS?',
-                    style: QyTextStyles.headlineMedium.copyWith(color: QyColors.primary900),
+                  Center(
+                    child: Text(
+                      'How will you use QYENOS?',
+                      style: QyTextStyles.headlineMedium.copyWith(color: QyColors.primary900),
+                    ),
                   ),
                   const SizedBox(height: QySpacing.xs),
-                  Text(
-                    'Select your primary role to customize your platform dashboard.',
-                    style: QyTextStyles.bodyMedium.copyWith(color: QyColors.neutral600),
+                  Center(
+                    child: Text(
+                      'Select your primary role to customize your platform dashboard.',
+                      style: QyTextStyles.bodyMedium.copyWith(color: QyColors.neutral600),
+                    ),
                   ),
                 ],
               ),
@@ -88,15 +95,17 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
                 },
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(QySpacing.xl),
-              child: QyButton(
-                label: 'Continue as ${_selectedRole.displayName.split(" ").first}',
-                isLoading: _isLoading,
-                onPressed: _submitRole,
-              ),
-            ),
           ],
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(QySpacing.xl),
+          child: QyButton(
+            label: 'Continue as ${_selectedRole.displayName.split(" ").first}',
+            isLoading: _isLoading,
+            onPressed: _submitRole,
+          ),
         ),
       ),
     );
