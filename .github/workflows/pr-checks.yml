@@ -102,11 +102,11 @@ jobs:
 
       - name: Install test dependencies
         run: npm ci
-        working-directory: firebase
+        working-directory: functions
 
       - name: Run Firestore rules tests
         run: firebase emulators:exec --only firestore,auth "npm test"
-        working-directory: firebase
+        working-directory: functions
         env:
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
 
