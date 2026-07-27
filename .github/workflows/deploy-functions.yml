@@ -8,7 +8,6 @@ on:
       - develop  # → staging (qyenos-staging)
       - main     # → prod (qyenos-prod)
     paths:
-      - 'functions/**'
       - 'firebase/**'
       - '.github/workflows/deploy-functions.yml'
 
@@ -22,23 +21,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install dependencies
-        run: npm install
-        working-directory: functions
-
-      - name: Build Functions
-        run: npm run build
-        working-directory: functions
-
       - name: Deploy to Dev
         uses: w9jds/firebase-action@v13.26.0
         with:
-          args: deploy --only functions,firestore:rules,firestore:indexes --project qyenos-dev
+          args: deploy --only firestore:rules,firestore:indexes --project qyenos-dev
         env:
           GCP_SA_KEY: ${{ (contains(secrets.GCP_SA_KEY, '{') || contains(secrets.FIREBASE_TOKEN, '{')) && (secrets.GCP_SA_KEY || secrets.FIREBASE_TOKEN) || '' }}
           FIREBASE_TOKEN: ${{ (!contains(secrets.GCP_SA_KEY, '{') && secrets.GCP_SA_KEY) || (!contains(secrets.FIREBASE_TOKEN, '{') && secrets.FIREBASE_TOKEN) || '' }}
@@ -52,23 +38,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install dependencies
-        run: npm install
-        working-directory: functions
-
-      - name: Build Functions
-        run: npm run build
-        working-directory: functions
-
       - name: Deploy to Staging
         uses: w9jds/firebase-action@v13.26.0
         with:
-          args: deploy --only functions,firestore:rules,firestore:indexes --project qyenos-dev
+          args: deploy --only firestore:rules,firestore:indexes --project qyenos-dev
         env:
           GCP_SA_KEY: ${{ (contains(secrets.GCP_SA_KEY, '{') || contains(secrets.FIREBASE_TOKEN, '{')) && (secrets.GCP_SA_KEY || secrets.FIREBASE_TOKEN) || '' }}
           FIREBASE_TOKEN: ${{ (!contains(secrets.GCP_SA_KEY, '{') && secrets.GCP_SA_KEY) || (!contains(secrets.FIREBASE_TOKEN, '{') && secrets.FIREBASE_TOKEN) || '' }}
@@ -82,23 +55,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install dependencies
-        run: npm install
-        working-directory: functions
-
-      - name: Build Functions
-        run: npm run build
-        working-directory: functions
-
       - name: Deploy to Production
         uses: w9jds/firebase-action@v13.26.0
         with:
-          args: deploy --only functions,firestore:rules,firestore:indexes --project qyenos-dev
+          args: deploy --only firestore:rules,firestore:indexes --project qyenos-dev
         env:
           GCP_SA_KEY: ${{ (contains(secrets.GCP_SA_KEY, '{') || contains(secrets.FIREBASE_TOKEN, '{')) && (secrets.GCP_SA_KEY || secrets.FIREBASE_TOKEN) || '' }}
           FIREBASE_TOKEN: ${{ (!contains(secrets.GCP_SA_KEY, '{') && secrets.GCP_SA_KEY) || (!contains(secrets.FIREBASE_TOKEN, '{') && secrets.FIREBASE_TOKEN) || '' }}
