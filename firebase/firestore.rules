@@ -93,6 +93,37 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // ── Loop 176 & 184: Planting Calendars (Owner-only — farm cultivation timeline is private)
+    match /plantingCalendars/{farmId}/calendars/{calendarId} {
+      allow read, write: if isAuth() &&
+        get(/databases/$(database)/documents/farms/$(farmId)).data.ownerId == request.auth.uid;
+    }
+
+    // ── Loop 194: Calendar Collaborators (Narrowly scoped — NOT full farm access)
+    // A collaborator can read and mark tasks complete on the specific shared calendar only.
+    // Full calendar management (reschedule, delete) remains owner-only.
+    match /calendarCollaborators/{farmId}/calendars/{calendarId}/collaborators/{uid} {
+      allow read: if isAuth() && (
+        request.auth.uid == uid ||
+        get(/databases/$(database)/documents/farms/$(farmId)).data.ownerId == request.auth.uid
+      );
+      allow write: if isAuth() &&
+        get(/databases/$(database)/documents/farms/$(farmId)).data.ownerId == request.auth.uid;
+    }
+
+    // ── Loop 194: Calendar Collaborator Invites
+    match /calendarCollaboratorInvites/{inviteId} {
+      allow read: if isAuth() && (
+        request.auth.uid == resource.data.fromUid ||
+        request.auth.uid == resource.data.toUid
+      );
+      allow create: if isAuth() &&
+        request.auth.uid == request.resource.data.fromUid;
+      allow update: if isAuth() &&
+        request.auth.uid == resource.data.toUid;
+      allow delete: if false;
+    }
+
     // ── DEFAULT DENY ─────────────────────────────────────────
     match /{document=**} {
       allow read, write: if false;

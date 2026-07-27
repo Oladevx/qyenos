@@ -45,6 +45,28 @@ enum AnalyticsEvent {
   // Errors & System
   cacheMigrationFailed,
   errorStateShown,
+
+  // Planting Calendar (Loop 185)
+  plantingCalendarViewed,
+  plantingCalendarGenerated,
+  plantingTaskDetailViewed,
+  plantingTaskCompleted,
+  plantingTaskUncompleted,
+  plantingReminderSent,
+  plantingCalendarRescheduled,
+  plantingTaskDateAdjusted,
+  weatherImpactNotificationSent,
+  weatherImpactViewViewed,
+  multiCropCalendarFilterUsed,
+  plantingCalendarViewToggled,
+  plantingCalendarExportedIcs,
+  plantingWindowWarningShown,
+  plantingWindowWarningDismissedProceeded,
+  irrigationAvailabilitySet,
+  stageTipsExpanded,
+  calendarSharedSimple,
+  calendarCollaboratorInvited,
+  calendarCollaboratorAccepted,
 }
 
 // ── Service ───────────────────────────────────────────────────
@@ -129,5 +151,39 @@ class AnalyticsService {
         AnalyticsEvent.demandReserved => 'demand_reserved',
         AnalyticsEvent.cacheMigrationFailed => 'cache_migration_failed',
         AnalyticsEvent.errorStateShown => 'error_state_shown',
+        AnalyticsEvent.plantingCalendarViewed => 'planting_calendar_viewed',
+        AnalyticsEvent.plantingCalendarGenerated =>
+          'planting_calendar_generated',
+        AnalyticsEvent.plantingTaskDetailViewed =>
+          'planting_task_detail_viewed',
+        AnalyticsEvent.plantingTaskCompleted => 'planting_task_completed',
+        AnalyticsEvent.plantingTaskUncompleted => 'planting_task_uncompleted',
+        AnalyticsEvent.plantingReminderSent => 'planting_reminder_sent',
+        AnalyticsEvent.plantingCalendarRescheduled =>
+          'planting_calendar_rescheduled',
+        AnalyticsEvent.plantingTaskDateAdjusted =>
+          'planting_task_date_adjusted',
+        AnalyticsEvent.weatherImpactNotificationSent =>
+          'weather_impact_notification_sent',
+        AnalyticsEvent.weatherImpactViewViewed =>
+          'weather_impact_view_viewed',
+        AnalyticsEvent.multiCropCalendarFilterUsed =>
+          'multi_crop_calendar_filter_used',
+        AnalyticsEvent.plantingCalendarViewToggled =>
+          'planting_calendar_view_toggled',
+        AnalyticsEvent.plantingCalendarExportedIcs =>
+          'planting_calendar_exported_ics',
+        AnalyticsEvent.plantingWindowWarningShown =>
+          'planting_window_warning_shown',
+        AnalyticsEvent.plantingWindowWarningDismissedProceeded =>
+          'planting_window_warning_dismissed_proceeded',
+        AnalyticsEvent.irrigationAvailabilitySet =>
+          'irrigation_availability_set',
+        AnalyticsEvent.stageTipsExpanded => 'stage_tips_expanded',
+        AnalyticsEvent.calendarSharedSimple => 'calendar_shared_simple',
+        AnalyticsEvent.calendarCollaboratorInvited =>
+          'calendar_collaborator_invited',
+        AnalyticsEvent.calendarCollaboratorAccepted =>
+          'calendar_collaborator_accepted',
       };
 }

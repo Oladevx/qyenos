@@ -14,15 +14,20 @@ import 'package:qyenos/features/auth/presentation/screens/phone_auth_screen.dart
 import 'package:qyenos/features/auth/presentation/screens/role_selection_screen.dart';
 import 'package:qyenos/features/buyer/presentation/screens/buyer_dashboard_screen.dart';
 import 'package:qyenos/features/buyer/presentation/screens/buyer_onboarding_stepper_screen.dart';
-import 'package:qyenos/features/farm/presentation/screens/admin_farm_search_screen.dart';
-import 'package:qyenos/features/farm/presentation/screens/farmer_onboarding_stepper_screen.dart';
-import 'package:qyenos/features/home/presentation/screens/farmer_home_screen.dart';
-import 'package:qyenos/features/profile/presentation/screens/public_profile_screen.dart';
-import 'package:qyenos/features/profile/presentation/screens/settings_screen.dart';
 import 'package:qyenos/features/crop_recommendation/domain/entities/crop_recommendation_generation.dart';
 import 'package:qyenos/features/crop_recommendation/presentation/screens/crop_comparison_screen.dart';
 import 'package:qyenos/features/crop_recommendation/presentation/screens/crop_recommendation_detail_screen.dart';
 import 'package:qyenos/features/crop_recommendation/presentation/screens/crop_recommendation_screen.dart';
+import 'package:qyenos/features/farm/presentation/screens/admin_farm_search_screen.dart';
+import 'package:qyenos/features/farm/presentation/screens/farmer_onboarding_stepper_screen.dart';
+import 'package:qyenos/features/home/presentation/screens/farmer_home_screen.dart';
+import 'package:qyenos/features/planting_calendar/domain/entities/planting_calendar.dart';
+import 'package:qyenos/features/planting_calendar/presentation/screens/adjust_calendar_screen.dart';
+import 'package:qyenos/features/planting_calendar/presentation/screens/crop_start_date_picker_screen.dart';
+import 'package:qyenos/features/planting_calendar/presentation/screens/planting_calendar_screen.dart';
+import 'package:qyenos/features/planting_calendar/presentation/screens/task_detail_screen.dart';
+import 'package:qyenos/features/profile/presentation/screens/public_profile_screen.dart';
+import 'package:qyenos/features/profile/presentation/screens/settings_screen.dart';
 
 // ── Route Constants ───────────────────────────────────────────
 
@@ -58,6 +63,12 @@ abstract final class QyRoutes {
   static const String demandDetail = '/markets/demands/:demandId';
   static const String notifications = '/notifications';
   static const String settings = '/settings';
+
+  // Planting Calendar
+  static const String plantingCalendar = '/farms/:farmId/calendar';
+  static const String newCalendar = '/farms/:farmId/calendar/new';
+  static const String taskDetail = '/farms/:farmId/calendar/:calendarId/task/:taskId';
+  static const String adjustCalendar = '/farms/:farmId/calendar/:calendarId/adjust';
 }
 
 // ── Router Provider ───────────────────────────────────────────
@@ -222,6 +233,39 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => CropRecommendationDetailScreen(
               cropId: state.pathParameters['cropId']!,
               generation: state.extra as CropRecommendationGeneration?,
+            ),
+          ),
+        ],
+      ),
+
+      // ── Planting Calendar Routes ─────────────────────────────
+      GoRoute(
+        path: '/farms/:farmId/calendar',
+        builder: (context, state) => PlantingCalendarScreen(
+          farmId: state.pathParameters['farmId'] ?? '',
+        ),
+        routes: [
+          GoRoute(
+            path: 'new',
+            builder: (context, state) => CropStartDatePickerScreen(
+              farmId: state.pathParameters['farmId'] ?? '',
+            ),
+          ),
+          GoRoute(
+            path: ':calendarId/task/:taskId',
+            builder: (context, state) => TaskDetailScreen(
+              farmId: state.pathParameters['farmId'] ?? '',
+              calendarId: state.pathParameters['calendarId'] ?? '',
+              taskId: state.pathParameters['taskId'] ?? '',
+              calendar: state.extra as PlantingCalendar?,
+            ),
+          ),
+          GoRoute(
+            path: ':calendarId/adjust',
+            builder: (context, state) => AdjustCalendarScreen(
+              farmId: state.pathParameters['farmId'] ?? '',
+              calendarId: state.pathParameters['calendarId'] ?? '',
+              calendar: state.extra as PlantingCalendar,
             ),
           ),
         ],
