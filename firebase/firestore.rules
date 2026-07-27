@@ -38,22 +38,60 @@ service cloud.firestore {
       return request.app != null;
     }
 
-    // ── DEFAULT DENY ─────────────────────────────────────────
-    // Every collection must explicitly open its rules below.
-    // This catch-all must remain at the bottom of the outer block.
-    match /{document=**} {
+    // ── Loop 146 & 163: Crops Collection (Public read, Cloud-Function write only)
+    match /crops/{cropId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // ── Loop 154 & 163: Crop Recommendations (Owner-only read, Cloud-Function write only)
+    match /cropRecommendations/{farmId} {
+      allow read, write: if false;
+      match /generations/{generationId} {
+        allow read: if isAuth() &&
+          get(/databases/$(database)/documents/farms/$(farmId)).data.ownerId == request.auth.uid;
+        allow write: if false;
+      }
+    }
+
+    // ── Loop 159 & 163: Historical Yields Collection (Public read, Cloud-Function write only)
+    match /historicalYields/{cropId} {
+      allow read: if true;
+      allow write: if false;
+      match /zones/{zoneCode}/years/{year} {
+        allow read: if true;
+        allow write: if false;
+      }
+    }
+
+    // ── Loop 128, 153, 174: Internal Agent Runs & Breaker State (No client access)
+    match /agentRuns/{runId} {
+      allow read, write: if false;
+    }
+    match /agentCircuitBreakerState/{agentType} {
       allow read, write: if false;
     }
 
-    // ── Per-collection rules are appended below as loops ship ──
-    // Example structure (DO NOT remove this comment block):
-    //
-    // match /users/{uid} {
-    //   allow read: if isOwner(uid) || isAdmin();
-    //   allow write: if isOwner(uid) && hasAppCheck();
-    // }
-    //
-    // Each collection rule is added in its feature loop and
-    // accompanied by a comment: "Added in Loop XXX — <feature>"
+    // ── Loop 169 & 163: Crop Recommendation Feedback (Owner read/write)
+    match /cropRecommendationFeedback/{farmId} {
+      allow read, write: if false;
+      match /generations/{generationId}/feedback/{cropId} {
+        allow read, write: if isAuth() &&
+          get(/databases/$(database)/documents/farms/$(farmId)).data.ownerId == request.auth.uid;
+      }
+    }
+
+    // ── Loop 170: Internal Evaluation Tooling Collections (No client access)
+    match /evalDatasets/{document=**} {
+      allow read, write: if false;
+    }
+    match /evalResults/{document=**} {
+      allow read, write: if false;
+    }
+
+    // ── DEFAULT DENY ─────────────────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
   }
 }

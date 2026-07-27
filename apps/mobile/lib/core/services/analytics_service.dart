@@ -31,6 +31,11 @@ enum AnalyticsEvent {
   weatherViewed,
   cropRecommendationRequested,
   cropRecommendationGenerated,
+  cropRecommendationShared,
+  cropRecommendationDetailViewed,
+  cropRecommendationFeedbackPlanted,
+  cropRecommendationFeedbackOutcome,
+  cropComparisonViewed,
   agentFallbackTriggered,
 
   // Market & Buyers
@@ -109,6 +114,16 @@ class AnalyticsService {
           'crop_recommendation_requested',
         AnalyticsEvent.cropRecommendationGenerated =>
           'crop_recommendation_generated',
+        AnalyticsEvent.cropRecommendationShared =>
+          'crop_recommendation_shared',
+        AnalyticsEvent.cropRecommendationDetailViewed =>
+          'crop_recommendation_detail_viewed',
+        AnalyticsEvent.cropRecommendationFeedbackPlanted =>
+          'crop_recommendation_feedback_planted',
+        AnalyticsEvent.cropRecommendationFeedbackOutcome =>
+          'crop_recommendation_feedback_outcome',
+        AnalyticsEvent.cropComparisonViewed =>
+          'crop_comparison_viewed',
         AnalyticsEvent.agentFallbackTriggered => 'agent_fallback_triggered',
         AnalyticsEvent.demandViewed => 'demand_viewed',
         AnalyticsEvent.demandReserved => 'demand_reserved',

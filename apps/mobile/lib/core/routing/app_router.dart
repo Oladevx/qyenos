@@ -19,6 +19,10 @@ import 'package:qyenos/features/farm/presentation/screens/farmer_onboarding_step
 import 'package:qyenos/features/home/presentation/screens/farmer_home_screen.dart';
 import 'package:qyenos/features/profile/presentation/screens/public_profile_screen.dart';
 import 'package:qyenos/features/profile/presentation/screens/settings_screen.dart';
+import 'package:qyenos/features/crop_recommendation/domain/entities/crop_recommendation_generation.dart';
+import 'package:qyenos/features/crop_recommendation/presentation/screens/crop_comparison_screen.dart';
+import 'package:qyenos/features/crop_recommendation/presentation/screens/crop_recommendation_detail_screen.dart';
+import 'package:qyenos/features/crop_recommendation/presentation/screens/crop_recommendation_screen.dart';
 
 // ── Route Constants ───────────────────────────────────────────
 
@@ -47,6 +51,8 @@ abstract final class QyRoutes {
   // Features
   static const String weatherDetail = '/weather';
   static const String cropRecommendation = '/crop-recommendation';
+  static const String cropRecommendationDetail = '/crop-recommendation/:cropId';
+  static const String cropComparison = '/crop-recommendation/compare';
   static const String cropRecommendationResult = '/crop-recommendation/result';
   static const String buyerMatches = '/markets/matches';
   static const String demandDetail = '/markets/demands/:demandId';
@@ -201,8 +207,24 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: QyRoutes.cropRecommendation,
-        builder: (context, state) =>
-            const _PlaceholderScreen(title: 'Crop Recommendation'),
+        builder: (context, state) => CropRecommendationScreen(
+          farmId: state.uri.queryParameters['farmId'] ?? '',
+        ),
+        routes: [
+          GoRoute(
+            path: 'compare',
+            builder: (context, state) => CropComparisonScreen(
+              crops: (state.extra as List<CropRecommendationResult>?) ?? [],
+            ),
+          ),
+          GoRoute(
+            path: ':cropId',
+            builder: (context, state) => CropRecommendationDetailScreen(
+              cropId: state.pathParameters['cropId']!,
+              generation: state.extra as CropRecommendationGeneration?,
+            ),
+          ),
+        ],
       ),
     ],
   );

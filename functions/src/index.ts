@@ -16,3 +16,6 @@ export {
   revokeDeviceSession,
   submitAccountRecoveryRequest,
 } from "./callables/auxiliaryAuthCallables";
+export { invokeAgent } from "./callables/invokeAgent";
+export { notifyUpcomingPlantingSeason } from "./scheduled/notifyUpcomingPlantingSeason";
+export { runCropRecommendationEval } from "./scheduled/runCropRecommendationEval";
