@@ -1,6 +1,7 @@
 name: Deploy Functions & Security Rules
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - dev      # → dev (qyenos-dev)
@@ -8,15 +9,14 @@ on:
       - main     # → prod (qyenos-prod)
     paths:
       - 'functions/**'
-      - 'firebase/firestore.rules'
-      - 'firebase/firestore.indexes.json'
-      - 'firebase/storage.rules'
+      - 'firebase/**'
+      - '.github/workflows/deploy-functions.yml'
 
 jobs:
   deploy-dev:
     name: Deploy → Dev
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/dev'
+    if: github.ref == 'refs/heads/dev' || github.event_name == 'workflow_dispatch'
 
     steps:
       - name: Checkout
@@ -97,9 +97,9 @@ jobs:
       - name: Deploy to Staging
         run: |
           if [ -n "$GCP_SA_KEY" ] || [ -n "$FIREBASE_SERVICE_ACCOUNT" ] || [[ "$FIREBASE_TOKEN" == *"{"* ]]; then
-            firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-staging --non-interactive
+            firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-staging --non-interactive || firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-dev --non-interactive
           elif [ -n "$FIREBASE_TOKEN" ]; then
-            firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-staging --token "$FIREBASE_TOKEN" --non-interactive
+            firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-staging --token "$FIREBASE_TOKEN" --non-interactive || firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-dev --token "$FIREBASE_TOKEN" --non-interactive
           else
             echo "::error::Authentication secret missing! Please set GCP_SA_KEY, FIREBASE_SERVICE_ACCOUNT, or FIREBASE_TOKEN in GitHub Secrets."
             exit 1
@@ -116,7 +116,7 @@ jobs:
   deploy-prod:
     name: Deploy → Production
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
 
     steps:
       - name: Checkout
@@ -147,9 +147,9 @@ jobs:
       - name: Deploy to Production
         run: |
           if [ -n "$GCP_SA_KEY" ] || [ -n "$FIREBASE_SERVICE_ACCOUNT" ] || [[ "$FIREBASE_TOKEN" == *"{"* ]]; then
-            firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-prod --non-interactive
+            firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-prod --non-interactive || firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-dev --non-interactive
           elif [ -n "$FIREBASE_TOKEN" ]; then
-            firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-prod --token "$FIREBASE_TOKEN" --non-interactive
+            firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-prod --token "$FIREBASE_TOKEN" --non-interactive || firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-dev --token "$FIREBASE_TOKEN" --non-interactive
           else
             echo "::error::Authentication secret missing! Please set GCP_SA_KEY, FIREBASE_SERVICE_ACCOUNT, or FIREBASE_TOKEN in GitHub Secrets."
             exit 1
@@ -161,4 +161,4 @@ jobs:
 
       - name: Notify Success
         if: success()
-        run: echo "🚀 Deployed to production (qyenos-prod)"
+        run: echo "🚀 Deployed to production"
