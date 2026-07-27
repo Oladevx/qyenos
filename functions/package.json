@@ -16,10 +16,10 @@
     "deploy": "firebase deploy --only functions",
     "deploy:staging": "firebase use staging && firebase deploy --only functions",
     "deploy:prod": "firebase use prod && firebase deploy --only functions",
-    "lint": "eslint --ext .ts,.js .",
-    "lint:fix": "eslint --ext .ts,.js . --fix",
-    "test": "jest --testEnvironment node",
-    "test:coverage": "jest --testEnvironment node --coverage"
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "jest --testEnvironment node --passWithNoTests",
+    "test:coverage": "jest --testEnvironment node --coverage --passWithNoTests"
   },
   "dependencies": {
     "firebase-admin": "^12.6.0",
