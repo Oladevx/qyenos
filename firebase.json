@@ -20,9 +20,6 @@
       ]
     }
   ],
-  "storage": {
-    "rules": "firebase/storage.rules"
-  },
   "hosting": {
     "public": "apps/mobile/build/web",
     "ignore": [

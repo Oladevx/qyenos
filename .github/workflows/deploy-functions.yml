@@ -38,7 +38,7 @@ jobs:
       - name: Deploy to Dev
         uses: w9jds/firebase-action@v13.26.0
         with:
-          args: deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-dev
+          args: deploy --only functions,firestore:rules,firestore:indexes --project qyenos-dev
         env:
           GCP_SA_KEY: ${{ (contains(secrets.GCP_SA_KEY, '{') || contains(secrets.FIREBASE_TOKEN, '{')) && (secrets.GCP_SA_KEY || secrets.FIREBASE_TOKEN) || '' }}
           FIREBASE_TOKEN: ${{ (!contains(secrets.GCP_SA_KEY, '{') && secrets.GCP_SA_KEY) || (!contains(secrets.FIREBASE_TOKEN, '{') && secrets.FIREBASE_TOKEN) || '' }}
@@ -68,7 +68,7 @@ jobs:
       - name: Deploy to Staging
         uses: w9jds/firebase-action@v13.26.0
         with:
-          args: deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-dev
+          args: deploy --only functions,firestore:rules,firestore:indexes --project qyenos-dev
         env:
           GCP_SA_KEY: ${{ (contains(secrets.GCP_SA_KEY, '{') || contains(secrets.FIREBASE_TOKEN, '{')) && (secrets.GCP_SA_KEY || secrets.FIREBASE_TOKEN) || '' }}
           FIREBASE_TOKEN: ${{ (!contains(secrets.GCP_SA_KEY, '{') && secrets.GCP_SA_KEY) || (!contains(secrets.FIREBASE_TOKEN, '{') && secrets.FIREBASE_TOKEN) || '' }}
@@ -98,7 +98,7 @@ jobs:
       - name: Deploy to Production
         uses: w9jds/firebase-action@v13.26.0
         with:
-          args: deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-dev
+          args: deploy --only functions,firestore:rules,firestore:indexes --project qyenos-dev
         env:
           GCP_SA_KEY: ${{ (contains(secrets.GCP_SA_KEY, '{') || contains(secrets.FIREBASE_TOKEN, '{')) && (secrets.GCP_SA_KEY || secrets.FIREBASE_TOKEN) || '' }}
           FIREBASE_TOKEN: ${{ (!contains(secrets.GCP_SA_KEY, '{') && secrets.GCP_SA_KEY) || (!contains(secrets.FIREBASE_TOKEN, '{') && secrets.FIREBASE_TOKEN) || '' }}
