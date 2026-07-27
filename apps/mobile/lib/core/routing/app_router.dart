@@ -18,6 +18,7 @@ import 'package:qyenos/features/crop_recommendation/domain/entities/crop_recomme
 import 'package:qyenos/features/crop_recommendation/presentation/screens/crop_comparison_screen.dart';
 import 'package:qyenos/features/crop_recommendation/presentation/screens/crop_recommendation_detail_screen.dart';
 import 'package:qyenos/features/crop_recommendation/presentation/screens/crop_recommendation_screen.dart';
+import 'package:qyenos/core/theme/design_tokens.dart';
 import 'package:qyenos/features/farm/presentation/screens/admin_farm_search_screen.dart';
 import 'package:qyenos/features/farm/presentation/screens/farmer_onboarding_stepper_screen.dart';
 import 'package:qyenos/features/home/presentation/screens/farmer_home_screen.dart';
@@ -285,14 +286,78 @@ class RouterNotifier extends ChangeNotifier {
 
 // ── Main Shell ────────────────────────────────────────────────
 
-class _MainShell extends StatelessWidget {
+class _MainShell extends ConsumerWidget {
   const _MainShell({required this.child});
   final Widget child;
 
+  int _calculateSelectedIndex(BuildContext context) {
+    final String location = GoRouterState.of(context).uri.path;
+    if (location.startsWith('/home')) return 0;
+    if (location.startsWith('/crop-recommendation')) return 1;
+    if (location.contains('/calendar')) return 2;
+    if (location.startsWith('/markets')) return 3;
+    if (location.startsWith('/profile')) return 4;
+    return 0;
+  }
+
   @override
-  Widget build(BuildContext context) {
-    // Bottom navigation shell — replaced with full implementation in Loop 237
-    return Scaffold(body: child);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final activeFarmId = ref.watch(activeFarmIdProvider) ?? 'dev-farm-1';
+    final selectedIndex = _calculateSelectedIndex(context);
+
+    return Scaffold(
+      body: child,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: selectedIndex,
+        indicatorColor: QyColors.primary100,
+        onDestinationSelected: (index) {
+          switch (index) {
+            case 0:
+              context.go(QyRoutes.home);
+              break;
+            case 1:
+              context.go('${QyRoutes.cropRecommendation}?farmId=$activeFarmId');
+              break;
+            case 2:
+              context.go('/farms/$activeFarmId/calendar');
+              break;
+            case 3:
+              context.go(QyRoutes.markets);
+              break;
+            case 4:
+              context.go(QyRoutes.profile);
+              break;
+          }
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home_rounded, color: QyColors.primary900),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.eco_outlined),
+            selectedIcon: Icon(Icons.eco_rounded, color: QyColors.primary900),
+            label: 'Crop Engine',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.calendar_month_outlined),
+            selectedIcon: Icon(Icons.calendar_month_rounded, color: QyColors.primary900),
+            label: 'Calendar',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.storefront_outlined),
+            selectedIcon: Icon(Icons.storefront_rounded, color: QyColors.primary900),
+            label: 'Markets',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline_rounded),
+            selectedIcon: Icon(Icons.person_rounded, color: QyColors.primary900),
+            label: 'Profile',
+          ),
+        ],
+      ),
+    );
   }
 }
 

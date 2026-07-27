@@ -3,8 +3,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:qyenos/core/di/app_providers.dart';
+import 'package:qyenos/core/routing/app_router.dart';
 import 'package:qyenos/core/theme/app_text_styles.dart';
 import 'package:qyenos/core/theme/design_tokens.dart';
 import 'package:qyenos/features/farm/domain/entities/farm.dart';
@@ -183,6 +185,166 @@ class FarmerHomeScreen extends ConsumerWidget {
                   },
                 ),
               ),
+              const SizedBox(height: QySpacing.lg),
+
+              // AI Farming Engines Section
+              Text(
+                'AI Farming Engines',
+                style: QyTextStyles.titleMedium.copyWith(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: QySpacing.xs),
+
+              // Crop Recommendation Engine Card
+              Card(
+                elevation: 2,
+                shape: RoundedRectangleBorder(borderRadius: QyRadius.mdAll),
+                child: Container(
+                  padding: const EdgeInsets.all(QySpacing.md),
+                  decoration: BoxDecoration(
+                    borderRadius: QyRadius.mdAll,
+                    gradient: LinearGradient(
+                      colors: [
+                        QyColors.primary50,
+                        Colors.white,
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          CircleAvatar(
+                            backgroundColor: QyColors.primary900,
+                            child: const Icon(Icons.eco_rounded, color: Colors.white),
+                          ),
+                          const SizedBox(width: QySpacing.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Crop Recommendation Engine',
+                                  style: QyTextStyles.titleSmall.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: QyColors.primary900,
+                                  ),
+                                ),
+                                const Text(
+                                  'What should I plant for max profit?',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: QyColors.neutral600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: QySpacing.sm),
+                      const Text(
+                        'AI agronomic matching analyzing your location, soil chemistry, historical yields & real-time market prices.',
+                        style: TextStyle(fontSize: 12, color: Color(0xFF4B5563), height: 1.4),
+                      ),
+                      const SizedBox(height: QySpacing.sm),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: QyColors.primary900,
+                            foregroundColor: Colors.white,
+                          ),
+                          icon: const Icon(Icons.auto_awesome, size: 16),
+                          label: const Text('Get Crop Recommendations'),
+                          onPressed: () {
+                            context.go('${QyRoutes.cropRecommendation}?farmId=$activeFarmId');
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: QySpacing.md),
+
+              // Planting Calendar Card
+              Card(
+                elevation: 2,
+                shape: RoundedRectangleBorder(borderRadius: QyRadius.mdAll),
+                child: Container(
+                  padding: const EdgeInsets.all(QySpacing.md),
+                  decoration: BoxDecoration(
+                    borderRadius: QyRadius.mdAll,
+                    gradient: LinearGradient(
+                      colors: [
+                        QyColors.accent50,
+                        Colors.white,
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          CircleAvatar(
+                            backgroundColor: QyColors.accent700,
+                            child: const Icon(Icons.calendar_month_rounded, color: Colors.white),
+                          ),
+                          const SizedBox(width: QySpacing.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Planting & Task Calendar',
+                                  style: QyTextStyles.titleSmall.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                    color: const Color(0xFF92400E),
+                                  ),
+                                ),
+                                const Text(
+                                  'When should I plant & what to do next?',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: QyColors.neutral600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: QySpacing.sm),
+                      const Text(
+                        'Day-by-day dated cultivation schedule derived from crop reference data with weather risk alerts.',
+                        style: TextStyle(fontSize: 12, color: Color(0xFF4B5563), height: 1.4),
+                      ),
+                      const SizedBox(height: QySpacing.sm),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: QyColors.accent700,
+                            foregroundColor: Colors.white,
+                          ),
+                          icon: const Icon(Icons.calendar_today_rounded, size: 16),
+                          label: const Text('Open Planting Calendar'),
+                          onPressed: () {
+                            context.go('/farms/$activeFarmId/calendar');
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: QySpacing.xl),
             ],
           ),
         ),
