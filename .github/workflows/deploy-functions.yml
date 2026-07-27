@@ -35,33 +35,12 @@ jobs:
         run: npm run build
         working-directory: functions
 
-      - name: Install Firebase CLI
-        run: npm install -g firebase-tools
-
-      - name: Authenticate Google Cloud / Firebase
-        uses: google-github-actions/auth@v2
-        if: ${{ secrets.GCP_SA_KEY != '' || secrets.FIREBASE_SERVICE_ACCOUNT != '' || (secrets.FIREBASE_TOKEN != '' && contains(secrets.FIREBASE_TOKEN, '{')) }}
-        with:
-          credentials_json: ${{ secrets.GCP_SA_KEY != '' && secrets.GCP_SA_KEY || (secrets.FIREBASE_SERVICE_ACCOUNT != '' && secrets.FIREBASE_SERVICE_ACCOUNT || secrets.FIREBASE_TOKEN) }}
-
       - name: Deploy to Dev
-        run: |
-          if [ -n "$GCP_SA_KEY" ] || [ -n "$FIREBASE_SERVICE_ACCOUNT" ] || [[ "$FIREBASE_TOKEN" == *"{"* ]]; then
-            firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-dev --non-interactive
-          elif [ -n "$FIREBASE_TOKEN" ]; then
-            firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-dev --token "$FIREBASE_TOKEN" --non-interactive
-          else
-            echo "::error::Authentication secret missing! Please set GCP_SA_KEY, FIREBASE_SERVICE_ACCOUNT, or FIREBASE_TOKEN in GitHub Secrets."
-            exit 1
-          fi
+        uses: w9jds/firebase-action@v13.26.0
+        with:
+          args: deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-dev
         env:
-          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
-
-      - name: Notify Success
-        if: success()
-        run: echo "✅ Deployed to dev (qyenos-dev)"
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY || secrets.FIREBASE_SERVICE_ACCOUNT || secrets.FIREBASE_TOKEN }}
 
   deploy-staging:
     name: Deploy → Staging
@@ -85,33 +64,12 @@ jobs:
         run: npm run build
         working-directory: functions
 
-      - name: Install Firebase CLI
-        run: npm install -g firebase-tools
-
-      - name: Authenticate Google Cloud / Firebase
-        uses: google-github-actions/auth@v2
-        if: ${{ secrets.GCP_SA_KEY != '' || secrets.FIREBASE_SERVICE_ACCOUNT != '' || (secrets.FIREBASE_TOKEN != '' && contains(secrets.FIREBASE_TOKEN, '{')) }}
-        with:
-          credentials_json: ${{ secrets.GCP_SA_KEY != '' && secrets.GCP_SA_KEY || (secrets.FIREBASE_SERVICE_ACCOUNT != '' && secrets.FIREBASE_SERVICE_ACCOUNT || secrets.FIREBASE_TOKEN) }}
-
       - name: Deploy to Staging
-        run: |
-          if [ -n "$GCP_SA_KEY" ] || [ -n "$FIREBASE_SERVICE_ACCOUNT" ] || [[ "$FIREBASE_TOKEN" == *"{"* ]]; then
-            firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-staging --non-interactive || firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-dev --non-interactive
-          elif [ -n "$FIREBASE_TOKEN" ]; then
-            firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-staging --token "$FIREBASE_TOKEN" --non-interactive || firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-dev --token "$FIREBASE_TOKEN" --non-interactive
-          else
-            echo "::error::Authentication secret missing! Please set GCP_SA_KEY, FIREBASE_SERVICE_ACCOUNT, or FIREBASE_TOKEN in GitHub Secrets."
-            exit 1
-          fi
+        uses: w9jds/firebase-action@v13.26.0
+        with:
+          args: deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-dev
         env:
-          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
-
-      - name: Notify Success
-        if: success()
-        run: echo "✅ Deployed to staging (qyenos-staging)"
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY || secrets.FIREBASE_SERVICE_ACCOUNT || secrets.FIREBASE_TOKEN }}
 
   deploy-prod:
     name: Deploy → Production
@@ -135,30 +93,9 @@ jobs:
         run: npm run build
         working-directory: functions
 
-      - name: Install Firebase CLI
-        run: npm install -g firebase-tools
-
-      - name: Authenticate Google Cloud / Firebase
-        uses: google-github-actions/auth@v2
-        if: ${{ secrets.GCP_SA_KEY != '' || secrets.FIREBASE_SERVICE_ACCOUNT != '' || (secrets.FIREBASE_TOKEN != '' && contains(secrets.FIREBASE_TOKEN, '{')) }}
-        with:
-          credentials_json: ${{ secrets.GCP_SA_KEY != '' && secrets.GCP_SA_KEY || (secrets.FIREBASE_SERVICE_ACCOUNT != '' && secrets.FIREBASE_SERVICE_ACCOUNT || secrets.FIREBASE_TOKEN) }}
-
       - name: Deploy to Production
-        run: |
-          if [ -n "$GCP_SA_KEY" ] || [ -n "$FIREBASE_SERVICE_ACCOUNT" ] || [[ "$FIREBASE_TOKEN" == *"{"* ]]; then
-            firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-prod --non-interactive || firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-dev --non-interactive
-          elif [ -n "$FIREBASE_TOKEN" ]; then
-            firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-prod --token "$FIREBASE_TOKEN" --non-interactive || firebase deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-dev --token "$FIREBASE_TOKEN" --non-interactive
-          else
-            echo "::error::Authentication secret missing! Please set GCP_SA_KEY, FIREBASE_SERVICE_ACCOUNT, or FIREBASE_TOKEN in GitHub Secrets."
-            exit 1
-          fi
+        uses: w9jds/firebase-action@v13.26.0
+        with:
+          args: deploy --only functions,firestore:rules,firestore:indexes,storage --project qyenos-dev
         env:
-          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
-          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
-
-      - name: Notify Success
-        if: success()
-        run: echo "🚀 Deployed to production"
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY || secrets.FIREBASE_SERVICE_ACCOUNT || secrets.FIREBASE_TOKEN }}
