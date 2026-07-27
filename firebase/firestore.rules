@@ -8,6 +8,8 @@ rules_version = '2';
 
 // Trigger CI deployment run after IAM roles were updated
 
+// Trigger CI deployment run after Firestore database was created
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
