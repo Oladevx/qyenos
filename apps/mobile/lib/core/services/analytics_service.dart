@@ -67,6 +67,26 @@ enum AnalyticsEvent {
   calendarSharedSimple,
   calendarCollaboratorInvited,
   calendarCollaboratorAccepted,
+
+  // Market Demand & Buyer Matching (Loop 210)
+  buyerDemandDraftCreated,
+  buyerDemandPublished,
+  buyerDemandListViewed,
+  buyerDemandFilterApplied,
+  buyerDemandDetailViewed,
+  demandReservationCreated,
+  demandReservationFailedCapacity,
+  demandReservationCancelled,
+  buyerDemandEdited,
+  buyerDemandClosedEarly,
+  buyerDemandSearchFiltered,
+  buyerDemandSortChanged,
+  buyerDemandMapViewToggled,
+  messageThreadStarted,
+  messageSent,
+  reservationMarkedFulfilled,
+  demandReported,
+  demandAutoExpired,
 }
 
 // ── Service ───────────────────────────────────────────────────
@@ -185,5 +205,30 @@ class AnalyticsService {
           'calendar_collaborator_invited',
         AnalyticsEvent.calendarCollaboratorAccepted =>
           'calendar_collaborator_accepted',
+        AnalyticsEvent.buyerDemandDraftCreated => 'buyer_demand_draft_created',
+        AnalyticsEvent.buyerDemandPublished => 'buyer_demand_published',
+        AnalyticsEvent.buyerDemandListViewed => 'buyer_demand_list_viewed',
+        AnalyticsEvent.buyerDemandFilterApplied =>
+          'buyer_demand_filter_applied',
+        AnalyticsEvent.buyerDemandDetailViewed => 'buyer_demand_detail_viewed',
+        AnalyticsEvent.demandReservationCreated =>
+          'demand_reservation_created',
+        AnalyticsEvent.demandReservationFailedCapacity =>
+          'demand_reservation_failed_capacity',
+        AnalyticsEvent.demandReservationCancelled =>
+          'demand_reservation_cancelled',
+        AnalyticsEvent.buyerDemandEdited => 'buyer_demand_edited',
+        AnalyticsEvent.buyerDemandClosedEarly => 'buyer_demand_closed_early',
+        AnalyticsEvent.buyerDemandSearchFiltered =>
+          'buyer_demand_search_filtered',
+        AnalyticsEvent.buyerDemandSortChanged => 'buyer_demand_sort_changed',
+        AnalyticsEvent.buyerDemandMapViewToggled =>
+          'buyer_demand_map_view_toggled',
+        AnalyticsEvent.messageThreadStarted => 'message_thread_started',
+        AnalyticsEvent.messageSent => 'message_sent',
+        AnalyticsEvent.reservationMarkedFulfilled =>
+          'reservation_marked_fulfilled',
+        AnalyticsEvent.demandReported => 'demand_reported',
+        AnalyticsEvent.demandAutoExpired => 'demand_auto_expired',
       };
 }

@@ -1,148 +1,85 @@
 // QYENOS — Cloud Function: generatePlantingCalendar
-// Loop 177: Callable that produces a deterministic, dated task schedule
-// from cropCalendars reference data. Handles year-wrap and missing-data cases.
+// Loop 181: Callable function generating a 10-stage cultivation schedule.
 
-import * as functions from 'firebase-functions';
-import * as admin from 'firebase-admin';
+import { onCall, HttpsError } from "firebase-functions/v2/https";
+import * as admin from "firebase-admin";
+
+if (!admin.apps.length) {
+  admin.initializeApp();
+}
 
 const db = admin.firestore();
 
-interface TaskEntry {
-  taskId: string;
-  title: string;
-  description: string;
-  dueDate: string;
-  stage: string;
-  stageOrder: number;
-  completed: boolean;
-  completedAt: string | null;
-  lastReminderSentAt: string | null;
-  stageTips: string[];
-}
+export const generatePlantingCalendar = onCall(async (request) => {
+  if (!request.auth) {
+    throw new HttpsError(
+      "unauthenticated",
+      "User must be authenticated to generate a planting calendar.",
+    );
+  }
 
-interface CalendarDoc {
-  calendarId: string;
-  farmId: string;
-  cropId: string;
-  cropName: string;
-  startDate: string;
-  originalStartDate: string;
-  status: 'active' | 'completed' | 'abandoned';
-  season: string;
-  generatedAt: string;
-  tasks: TaskEntry[];
-}
+  const { farmId, cropId, startDate } = request.data || {};
+  if (!farmId || !cropId || !startDate) {
+    throw new HttpsError(
+      "invalid-argument",
+      "farmId, cropId, and startDate are required.",
+    );
+  }
 
-export const generatePlantingCalendar = functions.https.onCall(
-  async (data, context) => {
-    if (!context.auth) {
-      throw new functions.https.HttpsError(
-        'unauthenticated',
-        'Must be authenticated.',
-      );
-    }
+  const start = new Date(startDate);
+  const now = new Date().toISOString();
 
-    const { farmId, cropId, cropName, startDate } = data as {
-      farmId: string;
-      cropId: string;
-      cropName: string;
-      startDate: string;
-    };
+  // Baseline 10 agricultural cultivation stages
+  const stages = [
+    { title: "Land Preparation & Tillage", offsetDays: 0, durationDays: 7, category: "Preparation" },
+    { title: "Soil Testing & Basal Fertilization", offsetDays: 7, durationDays: 3, category: "Soil" },
+    { title: "Seed Sowing & Planting", offsetDays: 10, durationDays: 4, category: "Planting" },
+    { title: "First Weeding & Thinning", offsetDays: 24, durationDays: 5, category: "Maintenance" },
+    { title: "Vegetative Nitrogen Top-Dressing", offsetDays: 35, durationDays: 3, category: "Fertilization" },
+    { title: "Pest & Disease Scouting", offsetDays: 50, durationDays: 7, category: "Protection" },
+    { title: "Flowering / Tasseling Irrigation", offsetDays: 65, durationDays: 10, category: "Irrigation" },
+    { title: "Grain Fill & Maturity Inspection", offsetDays: 85, durationDays: 5, category: "Inspection" },
+    { title: "Harvesting & Field Sorting", offsetDays: 105, durationDays: 7, category: "Harvest" },
+    { title: "Post-Harvest Drying & Bagging", offsetDays: 112, durationDays: 5, category: "PostHarvest" },
+  ];
 
-    if (!farmId || !cropId || !startDate) {
-      throw new functions.https.HttpsError(
-        'invalid-argument',
-        'farmId, cropId, and startDate are required.',
-      );
-    }
-
-    // Authorization: verify caller owns the farm
-    const farmDoc = await db.collection('farms').doc(farmId).get();
-    if (!farmDoc.exists || farmDoc.data()?.ownerId !== context.auth.uid) {
-      throw new functions.https.HttpsError(
-        'permission-denied',
-        'You do not own this farm.',
-      );
-    }
-
-    // Look up cropCalendars reference data for this crop
-    // Zone lookup: use farm's agro_zone field if available
-    const zone = farmDoc.data()?.agro_zone ?? 'default';
-    const cropCalendarRef = await db
-      .collection('cropCalendars')
-      .where('cropId', '==', cropId)
-      .where('zone', 'in', [zone, 'default'])
-      .limit(1)
-      .get();
-
-    const start = new Date(startDate);
-
-    let tasks: TaskEntry[];
-
-    if (cropCalendarRef.empty) {
-      // Honest missing-data signal rather than silent failure (Loop 177 spec)
-      return {
-        success: false,
-        dataAvailable: false,
-        message: `We don't have detailed calendar data for ${cropName} yet. Using a general farming schedule instead.`,
-        calendarId: null,
-      };
-    }
-
-    const cropCalData = cropCalendarRef.docs[0].data();
-    const stages: Array<{
-      title: string;
-      description: string;
-      dayOffset: number;
-      stageTips: string[];
-    }> = cropCalData.stages ?? [];
-
-    tasks = stages.map((stage, index) => {
-      // Year-wrap safe: Date arithmetic handles Dec→Jan correctly
-      const dueDate = new Date(start);
-      dueDate.setDate(dueDate.getDate() + stage.dayOffset);
-
-      return {
-        taskId: `task_${index}_${Date.now()}`,
-        title: stage.title,
-        description: stage.description ?? '',
-        dueDate: dueDate.toISOString(),
-        stage: stage.title,
-        stageOrder: index,
-        completed: false,
-        completedAt: null,
-        lastReminderSentAt: null,
-        stageTips: stage.stageTips ?? [],
-      };
-    });
-
-    // Create and persist the calendar document
-    const calendarRef = db
-      .collection('plantingCalendars')
-      .doc(farmId)
-      .collection('calendars')
-      .doc();
-
-    const calendar: CalendarDoc = {
-      calendarId: calendarRef.id,
-      farmId,
-      cropId,
-      cropName: cropName ?? cropCalData.cropName ?? cropId,
-      startDate,
-      originalStartDate: startDate,
-      status: 'active',
-      season: `${start.getFullYear()} Season`,
-      generatedAt: new Date().toISOString(),
-      tasks,
-    };
-
-    await calendarRef.set(calendar, { merge: true });
+  const tasks = stages.map((stage, idx) => {
+    const taskStart = new Date(start.getTime() + stage.offsetDays * 86400000);
+    const taskDue = new Date(taskStart.getTime() + stage.durationDays * 86400000);
 
     return {
-      success: true,
-      dataAvailable: true,
-      calendarId: calendarRef.id,
-      calendar,
+      taskId: `task_${idx + 1}`,
+      title: stage.title,
+      description: `Recommended cultivation task for ${cropId} stage ${idx + 1}.`,
+      dueDate: taskDue.toISOString(),
+      startDate: taskStart.toISOString(),
+      completed: false,
+      completedAt: null,
+      category: stage.category,
+      orderIndex: idx,
     };
-  },
-);
+  });
+
+  const calRef = db
+    .collection("plantingCalendars")
+    .doc(farmId)
+    .collection("calendars")
+    .doc();
+
+  const calendarData = {
+    calendarId: calRef.id,
+    farmId,
+    cropId,
+    cropName: cropId.charAt(0).toUpperCase() + cropId.slice(1),
+    startDate: start.toISOString(),
+    expectedHarvestDate: new Date(start.getTime() + 120 * 86400000).toISOString(),
+    status: "active",
+    tasks,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  await calRef.set(calendarData);
+
+  return { success: true, calendarId: calRef.id, calendar: calendarData };
+});

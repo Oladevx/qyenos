@@ -1,122 +1,71 @@
 // QYENOS — Cloud Function: respondToCalendarCollaboratorInvite
-// Loop 194: Accept or decline a calendar collaboration invite.
-// On acceptance: writes collaborator entry (task-completion-write only).
+// Loop 194: Responds to a calendar collaborator invitation.
 
-import * as functions from 'firebase-functions';
-import * as admin from 'firebase-admin';
+import { onCall, HttpsError } from "firebase-functions/v2/https";
+import * as admin from "firebase-admin";
+
+if (!admin.apps.length) {
+  admin.initializeApp();
+}
 
 const db = admin.firestore();
 
-export const respondToCalendarCollaboratorInvite = functions.https.onCall(
-  async (data, context) => {
-    if (!context.auth) {
-      throw new functions.https.HttpsError(
-        'unauthenticated',
-        'Must be authenticated.',
-      );
-    }
+export const respondToCalendarCollaboratorInvite = onCall(async (request) => {
+  if (!request.auth) {
+    throw new HttpsError(
+      "unauthenticated",
+      "User must be authenticated.",
+    );
+  }
 
-    const { inviteId, response } = data as {
-      inviteId: string;
-      response: 'accepted' | 'declined';
-    };
+  const { inviteId, response } = request.data || {};
+  const uid = request.auth.uid;
 
-    if (!inviteId || !['accepted', 'declined'].includes(response)) {
-      throw new functions.https.HttpsError(
-        'invalid-argument',
-        "inviteId and response ('accepted' or 'declined') are required.",
-      );
-    }
+  if (!inviteId || !response || !["accepted", "declined"].includes(response)) {
+    throw new HttpsError(
+      "invalid-argument",
+      "inviteId and valid response ('accepted'/'declined') are required.",
+    );
+  }
 
-    const inviteRef = db
-      .collection('calendarCollaboratorInvites')
-      .doc(inviteId);
-    const inviteDoc = await inviteRef.get();
+  const inviteRef = db.collection("calendarCollaboratorInvites").doc(inviteId);
+  const inviteDoc = await inviteRef.get();
 
-    if (!inviteDoc.exists) {
-      throw new functions.https.HttpsError('not-found', 'Invite not found.');
-    }
+  if (!inviteDoc.exists) {
+    throw new HttpsError("not-found", "Invite not found.");
+  }
 
-    const invite = inviteDoc.data()!;
+  const inviteData = inviteDoc.data()!;
+  if (inviteData.toUid !== uid) {
+    throw new HttpsError(
+      "permission-denied",
+      "Only the recipient can respond to this invitation.",
+    );
+  }
 
-    if (invite.toUid !== context.auth.uid) {
-      throw new functions.https.HttpsError(
-        'permission-denied',
-        'Only the invited user can respond.',
-      );
-    }
+  const now = new Date().toISOString();
+  await inviteRef.update({
+    status: response,
+    updatedAt: now,
+  });
 
-    if (invite.status !== 'pending') {
-      return {
-        success: false,
-        message: `Invite already ${invite.status}.`,
-      };
-    }
+  if (response === "accepted") {
+    const collabRef = db
+      .collection("calendarCollaborators")
+      .doc(inviteData.farmId)
+      .collection("calendars")
+      .doc(inviteData.calendarId)
+      .collection("collaborators")
+      .doc(uid);
 
-    // Update invite status
-    await inviteRef.update({ status: response });
+    await collabRef.set({
+      uid,
+      farmId: inviteData.farmId,
+      calendarId: inviteData.calendarId,
+      role: inviteData.role || "task_completer",
+      joinedAt: now,
+    });
+  }
 
-    if (response === 'accepted') {
-      // Write collaborator entry — role: 'task_completer' (NOT full manager)
-      await db
-        .collection('calendarCollaborators')
-        .doc(invite.farmId)
-        .collection('calendars')
-        .doc(invite.calendarId)
-        .collection('collaborators')
-        .doc(context.auth.uid)
-        .set(
-          {
-            uid: context.auth.uid,
-            addedAt: new Date().toISOString(),
-            role: 'task_completer',
-          },
-          { merge: true },
-        );
-
-      // Notify the farm owner
-      const farmDoc = await db
-        .collection('farms')
-        .doc(invite.farmId)
-        .get();
-      const ownerId: string = farmDoc.data()?.ownerId;
-
-      if (ownerId) {
-        const ownerDoc = await db.collection('users').doc(ownerId).get();
-        const fcmToken: string | null =
-          ownerDoc.data()?.fcmToken ?? null;
-
-        if (fcmToken) {
-          const responderDoc = await db
-            .collection('users')
-            .doc(context.auth.uid)
-            .get();
-          const responderName =
-            responderDoc.data()?.displayName ?? 'A collaborator';
-
-          await admin.messaging().send({
-            token: fcmToken,
-            notification: {
-              title: '🤝 Collaboration Accepted',
-              body: `${responderName} accepted your calendar collaboration invite.`,
-            },
-            data: {
-              type: 'calendar_collaborator_accepted',
-              farmId: invite.farmId,
-              calendarId: invite.calendarId,
-            },
-          });
-        }
-      }
-    }
-
-    return {
-      success: true,
-      response,
-      message:
-        response === 'accepted'
-          ? 'You now have access to this planting calendar.'
-          : 'Invitation declined.',
-    };
-  },
-);
+  return { success: true, inviteId, status: response };
+});

@@ -19,3 +19,21 @@ export {
 export { invokeAgent } from "./callables/invokeAgent";
 export { notifyUpcomingPlantingSeason } from "./scheduled/notifyUpcomingPlantingSeason";
 export { runCropRecommendationEval } from "./scheduled/runCropRecommendationEval";
+
+// Batch 9 Functions
+export { generatePlantingCalendar } from "./callables/generatePlantingCalendar";
+export { rescheduleCalendar } from "./callables/rescheduleCalendar";
+export { inviteCalendarCollaborator } from "./callables/inviteCalendarCollaborator";
+export { respondToCalendarCollaboratorInvite } from "./callables/respondToCalendarCollaboratorInvite";
+export { sendPlantingTaskReminders } from "./scheduled/sendPlantingTaskReminders";
+
+// Batch 10 Functions (Market Demand & Buyer Matching)
+export { getDemandsNearFarm } from "./callables/getDemandsNearFarm";
+export { reserveDemandSupply } from "./callables/reserveDemandSupply";
+export { publishDemand } from "./callables/publishDemand";
+export { closeDemand } from "./callables/closeDemand";
+export { markReservationFulfilled } from "./callables/markReservationFulfilled";
+export { sendMessage } from "./callables/sendMessage";
+export { onDemandPublished } from "./triggers/onDemandPublished";
+export { onReservationCreated } from "./triggers/onReservationCreated";
+export { expireStaleDemands } from "./scheduled/expireStaleDemands";

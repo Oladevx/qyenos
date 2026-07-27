@@ -124,6 +124,43 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ── Loop 196 & 209: Buyer Demands (Status-gated public read: published demands are public)
+    match /buyerDemands/{demandId} {
+      allow read: if isAuth() && (
+        resource.data.status == 'published' ||
+        resource.data.buyerUid == request.auth.uid
+      );
+      allow create: if isAuth() &&
+        request.resource.data.buyerUid == request.auth.uid;
+      allow update, delete: if isAuth() &&
+        resource.data.buyerUid == request.auth.uid;
+    }
+
+    // ── Loop 201, 202, 209: Demand Reservations (Two-party visibility: farmer & buyer only)
+    match /demandReservations/{reservationId} {
+      allow read: if isAuth() && (
+        resource.data.farmerUid == request.auth.uid ||
+        resource.data.buyerUid == request.auth.uid
+      );
+      allow create: if isAuth() &&
+        request.resource.data.farmerUid == request.auth.uid;
+      allow update: if isAuth() && (
+        resource.data.farmerUid == request.auth.uid ||
+        resource.data.buyerUid == request.auth.uid
+      );
+      allow delete: if false;
+    }
+
+    // ── Loop 215 & 217: In-App Messaging (Participant-only access)
+    match /messageThreads/{threadId} {
+      allow read: if isAuth() && request.auth.uid in resource.data.participants;
+      allow write: if isAuth();
+      match /messages/{messageId} {
+        allow read: if isAuth();
+        allow create: if isAuth();
+      }
+    }
+
     // ── DEFAULT DENY ─────────────────────────────────────────
     match /{document=**} {
       allow read, write: if false;

@@ -1,7 +1,8 @@
 /**
- * QYENOS — Shared Agent Gateway & Circuit Breaker (Loops 128, 149, 174)
+ * QYENOS — Shared Agent Gateway & Circuit Breaker (Loops 128, 149, 174, 203)
  * Central invokeAgent callable gateway routing requests to specific agent handlers,
  * tracking latency, and enforcing automated per-agentType circuit breakers.
+ * Serves Crop Recommendation (#2), Weather (#1), and Buyer Matching (#4) agents.
  */
 
 import * as functions from "firebase-functions";
@@ -9,6 +10,7 @@ import * as admin from "firebase-admin";
 import { cropRecommendationAgentHandler } from "../agents/cropRecommendationAgent";
 import { executeCropRecommendationFallback } from "../agents/cropRecommendationFallback";
 import { calculateProfitability } from "../agents/profitabilityCalculator";
+import { buyerMatchingAgentHandler } from "../agents/buyerMatchingAgentHandler";
 
 const CIRCUIT_BREAKER_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
 const CIRCUIT_BREAKER_COOLDOWN_MS = 10 * 60 * 1000; // 10 minutes
@@ -94,6 +96,12 @@ export const invokeAgent = functions.https.onCall(async (request) => {
           season: `${new Date().getFullYear()} Season`,
         },
       };
+    } else if (agentType === "buyerMatching") {
+      const fallbackRes = await buyerMatchingAgentHandler({ ...payload, forceFallback: true });
+      return {
+        success: true,
+        data: fallbackRes,
+      };
     }
   }
 
@@ -102,6 +110,12 @@ export const invokeAgent = functions.https.onCall(async (request) => {
     if (agentType === "cropRecommendation") {
       const response = await cropRecommendationAgentHandler(payload.farmId, db);
       return response;
+    } else if (agentType === "buyerMatching") {
+      const response = await buyerMatchingAgentHandler(payload);
+      return {
+        success: true,
+        data: response,
+      };
     } else {
       throw new functions.https.HttpsError("unimplemented", `Agent type ${agentType} is not supported.`);
     }

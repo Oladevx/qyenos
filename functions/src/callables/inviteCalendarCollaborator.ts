@@ -1,110 +1,64 @@
 // QYENOS — Cloud Function: inviteCalendarCollaborator
-// Loop 194: Create a calendar collaborator invite for a specific Qyenos user.
-// Narrowly scoped — grants read + task-completion-write on ONE calendar only.
+// Loop 194: Invites a collaborator with task_completer role scoping.
 
-import * as functions from 'firebase-functions';
-import * as admin from 'firebase-admin';
+import { onCall, HttpsError } from "firebase-functions/v2/https";
+import * as admin from "firebase-admin";
+
+if (!admin.apps.length) {
+  admin.initializeApp();
+}
 
 const db = admin.firestore();
 
-export const inviteCalendarCollaborator = functions.https.onCall(
-  async (data, context) => {
-    if (!context.auth) {
-      throw new functions.https.HttpsError(
-        'unauthenticated',
-        'Must be authenticated.',
-      );
-    }
+export const inviteCalendarCollaborator = onCall(async (request) => {
+  if (!request.auth) {
+    throw new HttpsError(
+      "unauthenticated",
+      "User must be authenticated.",
+    );
+  }
 
-    const { farmId, calendarId, toEmail } = data as {
-      farmId: string;
-      calendarId: string;
-      toEmail: string;
-    };
+  const { farmId, calendarId, collaboratorEmail } = request.data || {};
+  const fromUid = request.auth.uid;
 
-    if (!farmId || !calendarId || !toEmail) {
-      throw new functions.https.HttpsError(
-        'invalid-argument',
-        'farmId, calendarId, and toEmail are required.',
-      );
-    }
+  if (!farmId || !calendarId || !collaboratorEmail) {
+    throw new HttpsError(
+      "invalid-argument",
+      "farmId, calendarId, and collaboratorEmail are required.",
+    );
+  }
 
-    // Authorization: verify caller owns the farm
-    const farmDoc = await db.collection('farms').doc(farmId).get();
-    if (!farmDoc.exists || farmDoc.data()?.ownerId !== context.auth.uid) {
-      throw new functions.https.HttpsError(
-        'permission-denied',
-        'You do not own this farm.',
-      );
-    }
+  const usersSnap = await db
+    .collection("users")
+    .where("email", "==", collaboratorEmail)
+    .limit(1)
+    .get();
 
-    // Resolve email → uid
-    const usersQuery = await db
-      .collection('users')
-      .where('email', '==', toEmail)
-      .limit(1)
-      .get();
+  if (usersSnap.empty) {
+    throw new HttpsError(
+      "not-found",
+      "No user found with the provided email address.",
+    );
+  }
 
-    if (usersQuery.empty) {
-      return {
-        success: false,
-        message:
-          "We couldn't find a QYENOS account with that email. They may need to sign up first.",
-      };
-    }
+  const targetUserDoc = usersSnap.docs[0];
+  const toUid = targetUserDoc.id;
+  const now = new Date().toISOString();
 
-    const toUid = usersQuery.docs[0].id;
+  const inviteRef = db.collection("calendarCollaboratorInvites").doc();
+  const inviteData = {
+    inviteId: inviteRef.id,
+    farmId,
+    calendarId,
+    fromUid,
+    toUid,
+    role: "task_completer",
+    status: "pending",
+    createdAt: now,
+    updatedAt: now,
+  };
 
-    if (toUid === context.auth.uid) {
-      return {
-        success: false,
-        message: "You can't invite yourself as a collaborator.",
-      };
-    }
+  await inviteRef.set(inviteData);
 
-    // Create the invite
-    const inviteRef = db.collection('calendarCollaboratorInvites').doc();
-    await inviteRef.set({
-      farmId,
-      calendarId,
-      fromUid: context.auth.uid,
-      toUid,
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-    });
-
-    // Notify the invitee
-    const inviteeDoc = await db.collection('users').doc(toUid).get();
-    const fcmToken: string | null =
-      inviteeDoc.data()?.fcmToken ?? null;
-
-    if (fcmToken) {
-      const calendarDoc = await db
-        .collection('plantingCalendars')
-        .doc(farmId)
-        .collection('calendars')
-        .doc(calendarId)
-        .get();
-
-      const cropName = calendarDoc.data()?.cropName ?? 'a planting calendar';
-
-      await admin.messaging().send({
-        token: fcmToken,
-        notification: {
-          title: '🌱 Calendar Collaboration Invite',
-          body: `You've been invited to collaborate on ${cropName} calendar.`,
-        },
-        data: {
-          type: 'calendar_collaborator_invite',
-          inviteId: inviteRef.id,
-        },
-      });
-    }
-
-    return {
-      success: true,
-      inviteId: inviteRef.id,
-      message: `Invitation sent to ${toEmail}`,
-    };
-  },
-);
+  return { success: true, inviteId: inviteRef.id, invite: inviteData };
+});

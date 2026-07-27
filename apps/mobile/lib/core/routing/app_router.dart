@@ -27,6 +27,12 @@ import 'package:qyenos/features/planting_calendar/presentation/screens/adjust_ca
 import 'package:qyenos/features/planting_calendar/presentation/screens/crop_start_date_picker_screen.dart';
 import 'package:qyenos/features/planting_calendar/presentation/screens/planting_calendar_screen.dart';
 import 'package:qyenos/features/planting_calendar/presentation/screens/task_detail_screen.dart';
+import 'package:qyenos/features/market_demand/domain/entities/buyer_demand.dart';
+import 'package:qyenos/features/market_demand/presentation/screens/buyer_demand_list_screen.dart';
+import 'package:qyenos/features/market_demand/presentation/screens/demand_creation_screen.dart';
+import 'package:qyenos/features/market_demand/presentation/screens/demand_detail_screen.dart';
+import 'package:qyenos/features/market_demand/presentation/screens/my_reservations_screen.dart';
+import 'package:qyenos/features/messaging/presentation/screens/message_thread_screen.dart';
 import 'package:qyenos/features/profile/presentation/screens/public_profile_screen.dart';
 import 'package:qyenos/features/profile/presentation/screens/settings_screen.dart';
 
@@ -271,6 +277,35 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+
+      // ── Market Demand & Messaging Routes ──────────────────────
+      GoRoute(
+        path: '/markets/demands',
+        builder: (context, state) => const BuyerDemandListScreen(),
+      ),
+      GoRoute(
+        path: '/markets/create-demand',
+        builder: (context, state) => const DemandCreationScreen(),
+      ),
+      GoRoute(
+        path: '/markets/demand/:demandId',
+        builder: (context, state) => DemandDetailScreen(
+          demandId: state.pathParameters['demandId'] ?? '',
+          demand: state.extra as BuyerDemand?,
+        ),
+      ),
+      GoRoute(
+        path: '/markets/my-reservations',
+        builder: (context, state) => const MyReservationsScreen(),
+      ),
+      GoRoute(
+        path: '/messaging/thread',
+        builder: (context, state) => MessageThreadScreen(
+          threadId: state.uri.queryParameters['threadId'] ?? 'thread-1',
+          demandId: state.uri.queryParameters['demandId'],
+          buyerUid: state.uri.queryParameters['buyerUid'],
+        ),
+      ),
     ],
   );
 });
@@ -322,7 +357,7 @@ class _MainShell extends ConsumerWidget {
               context.go('/farms/$activeFarmId/calendar');
               break;
             case 3:
-              context.go(QyRoutes.markets);
+              context.go('/markets/demands');
               break;
             case 4:
               context.go(QyRoutes.profile);

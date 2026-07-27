@@ -1,95 +1,69 @@
 // QYENOS — Cloud Function: rescheduleCalendar
-// Loop 182: Callable that shifts a calendar's startDate, recomputing
-// dueDate for all INCOMPLETE tasks while preserving completed task status.
+// Loop 189: Shifts future incomplete tasks while preserving historical completion dates.
 
-import * as functions from 'firebase-functions';
-import * as admin from 'firebase-admin';
+import { onCall, HttpsError } from "firebase-functions/v2/https";
+import * as admin from "firebase-admin";
+
+if (!admin.apps.length) {
+  admin.initializeApp();
+}
 
 const db = admin.firestore();
 
-export const rescheduleCalendar = functions.https.onCall(
-  async (data, context) => {
-    if (!context.auth) {
-      throw new functions.https.HttpsError(
-        'unauthenticated',
-        'Must be authenticated.',
-      );
-    }
-
-    const { farmId, calendarId, newStartDate } = data as {
-      farmId: string;
-      calendarId: string;
-      newStartDate: string;
-    };
-
-    if (!farmId || !calendarId || !newStartDate) {
-      throw new functions.https.HttpsError(
-        'invalid-argument',
-        'farmId, calendarId, and newStartDate are required.',
-      );
-    }
-
-    // Authorization: verify caller owns the farm
-    const farmDoc = await db.collection('farms').doc(farmId).get();
-    if (!farmDoc.exists || farmDoc.data()?.ownerId !== context.auth.uid) {
-      throw new functions.https.HttpsError(
-        'permission-denied',
-        'You do not own this farm.',
-      );
-    }
-
-    const calendarRef = db
-      .collection('plantingCalendars')
-      .doc(farmId)
-      .collection('calendars')
-      .doc(calendarId);
-
-    const calendarDoc = await calendarRef.get();
-    if (!calendarDoc.exists) {
-      throw new functions.https.HttpsError('not-found', 'Calendar not found.');
-    }
-
-    const calendar = calendarDoc.data()!;
-    const newStart = new Date(newStartDate);
-    const originalStartDate =
-      calendar.originalStartDate ?? calendar.startDate;
-
-    const updatedTasks = (calendar.tasks ?? []).map(
-      (task: {
-        completed: boolean;
-        stageOrder: number;
-        dueDate: string;
-        [key: string]: unknown;
-      }) => {
-        if (task.completed) {
-          // Preserve completed tasks — date shift shouldn't erase work done
-          return task;
-        }
-
-        // Recompute dueDate based on stageOrder offset from new start
-        const newDueDate = new Date(newStart);
-        newDueDate.setDate(newDueDate.getDate() + task.stageOrder * 7);
-
-        return {
-          ...task,
-          dueDate: newDueDate.toISOString(),
-        };
-      },
+export const rescheduleCalendar = onCall(async (request) => {
+  if (!request.auth) {
+    throw new HttpsError(
+      "unauthenticated",
+      "User must be authenticated.",
     );
+  }
 
-    const updatedCalendar = {
-      ...calendar,
-      startDate: newStartDate,
-      originalStartDate, // preserved — never overwritten after first generation
-      tasks: updatedTasks,
-    };
+  const { farmId, calendarId, newStartDate } = request.data || {};
+  if (!farmId || !calendarId || !newStartDate) {
+    throw new HttpsError(
+      "invalid-argument",
+      "farmId, calendarId, and newStartDate are required.",
+    );
+  }
 
-    await calendarRef.set(updatedCalendar, { merge: true });
+  const calRef = db
+    .collection("plantingCalendars")
+    .doc(farmId)
+    .collection("calendars")
+    .doc(calendarId);
+
+  const doc = await calRef.get();
+  if (!doc.exists) {
+    throw new HttpsError("not-found", "Calendar not found.");
+  }
+
+  const calData = doc.data()!;
+  const oldStart = new Date(calData.startDate).getTime();
+  const newStart = new Date(newStartDate).getTime();
+  const diffMs = newStart - oldStart;
+
+  const tasks = (calData.tasks as any[]).map((task) => {
+    // Preserve history of completed tasks
+    if (task.completed) {
+      return task;
+    }
+
+    const taskStart = new Date(new Date(task.startDate).getTime() + diffMs);
+    const taskDue = new Date(new Date(task.dueDate).getTime() + diffMs);
 
     return {
-      success: true,
-      calendarId,
-      calendar: updatedCalendar,
+      ...task,
+      startDate: taskStart.toISOString(),
+      dueDate: taskDue.toISOString(),
     };
-  },
-);
+  });
+
+  const now = new Date().toISOString();
+  await calRef.update({
+    startDate: newStartDate,
+    tasks,
+    updatedAt: now,
+  });
+
+  return { success: true, calendarId, tasks };
+});
