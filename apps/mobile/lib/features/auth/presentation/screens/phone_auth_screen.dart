@@ -42,7 +42,13 @@ class _PhoneAuthScreenState extends ConsumerState<PhoneAuthScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(phoneAuthProvider);
+    final state = ref.watch(phoneAuthProvider.select((s) => (
+      status: s.status,
+      countryCode: s.countryCode,
+      fullPhoneNumber: s.fullPhoneNumber,
+      errorMessage: s.errorMessage,
+      isLoading: s.isLoading,
+    )));
     final notifier = ref.read(phoneAuthProvider.notifier);
 
     final isOtpStep = state.status == PhoneAuthStatus.codeSent ||
@@ -101,13 +107,16 @@ class _PhoneAuthScreenState extends ConsumerState<PhoneAuthScreen> {
                   selectedCountryCode: state.countryCode,
                   enabled: !state.isLoading,
                   onCountryChanged: notifier.updateCountryCode,
-                  onPhoneNumberChanged: notifier.updatePhoneNumber,
+                  onPhoneNumberChanged: (_) {},  // no-op: read from controller at send-time
                 ),
                 const SizedBox(height: QySpacing.xxl),
                 QyButton(
                   label: 'Send Verification Code',
                   isLoading: state.isLoading,
-                  onPressed: () => notifier.sendOtp(),
+                  onPressed: () {
+                    notifier.updatePhoneNumber(_phoneController.text);
+                    notifier.sendOtp();
+                  },
                 ),
               ] else ...[
                 // OTP verification step
