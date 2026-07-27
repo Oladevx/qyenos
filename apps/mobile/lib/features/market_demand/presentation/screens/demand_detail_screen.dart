@@ -121,7 +121,7 @@ class _DemandDetailScreenState extends ConsumerState<DemandDetailScreen> {
                       Text(demand.buyerName ?? 'Verified Agricultural Buyer', style: const TextStyle(fontWeight: FontWeight.bold)),
                       if (demand.buyerVerificationBadge != null) ...[
                         const SizedBox(width: 6),
-                        VerificationBadge(status: demand.buyerVerificationBadge!, isCompact: true),
+                        VerificationBadge(statusString: demand.buyerVerificationBadge!, isCompact: true),
                       ],
                     ],
                   ),

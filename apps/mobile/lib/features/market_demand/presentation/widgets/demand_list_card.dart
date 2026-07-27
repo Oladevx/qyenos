@@ -74,7 +74,7 @@ class DemandListCard extends StatelessWidget {
                               if (demand.buyerVerificationBadge != null) ...[
                                 const SizedBox(width: 4),
                                 VerificationBadge(
-                                  status: demand.buyerVerificationBadge!,
+                                  statusString: demand.buyerVerificationBadge!,
                                   isCompact: true,
                                 ),
                               ],
