@@ -6,6 +6,8 @@ rules_version = '2';
 // same loop that creates the collection — never retrofitted.
 // ============================================================
 
+// Trigger CI deployment run after IAM roles were updated
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
