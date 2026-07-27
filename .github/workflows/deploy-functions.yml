@@ -42,7 +42,7 @@ jobs:
         uses: google-github-actions/auth@v2
         if: ${{ secrets.GCP_SA_KEY != '' || secrets.FIREBASE_SERVICE_ACCOUNT != '' || (secrets.FIREBASE_TOKEN != '' && contains(secrets.FIREBASE_TOKEN, '{')) }}
         with:
-          credentials_json: ${{ secrets.GCP_SA_KEY || secrets.FIREBASE_SERVICE_ACCOUNT || secrets.FIREBASE_TOKEN }}
+          credentials_json: ${{ secrets.GCP_SA_KEY != '' && secrets.GCP_SA_KEY || (secrets.FIREBASE_SERVICE_ACCOUNT != '' && secrets.FIREBASE_SERVICE_ACCOUNT || secrets.FIREBASE_TOKEN) }}
 
       - name: Deploy to Dev
         run: |
@@ -92,7 +92,7 @@ jobs:
         uses: google-github-actions/auth@v2
         if: ${{ secrets.GCP_SA_KEY != '' || secrets.FIREBASE_SERVICE_ACCOUNT != '' || (secrets.FIREBASE_TOKEN != '' && contains(secrets.FIREBASE_TOKEN, '{')) }}
         with:
-          credentials_json: ${{ secrets.GCP_SA_KEY || secrets.FIREBASE_SERVICE_ACCOUNT || secrets.FIREBASE_TOKEN }}
+          credentials_json: ${{ secrets.GCP_SA_KEY != '' && secrets.GCP_SA_KEY || (secrets.FIREBASE_SERVICE_ACCOUNT != '' && secrets.FIREBASE_SERVICE_ACCOUNT || secrets.FIREBASE_TOKEN) }}
 
       - name: Deploy to Staging
         run: |
@@ -142,7 +142,7 @@ jobs:
         uses: google-github-actions/auth@v2
         if: ${{ secrets.GCP_SA_KEY != '' || secrets.FIREBASE_SERVICE_ACCOUNT != '' || (secrets.FIREBASE_TOKEN != '' && contains(secrets.FIREBASE_TOKEN, '{')) }}
         with:
-          credentials_json: ${{ secrets.GCP_SA_KEY || secrets.FIREBASE_SERVICE_ACCOUNT || secrets.FIREBASE_TOKEN }}
+          credentials_json: ${{ secrets.GCP_SA_KEY != '' && secrets.GCP_SA_KEY || (secrets.FIREBASE_SERVICE_ACCOUNT != '' && secrets.FIREBASE_SERVICE_ACCOUNT || secrets.FIREBASE_TOKEN) }}
 
       - name: Deploy to Production
         run: |
