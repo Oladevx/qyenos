@@ -98,7 +98,7 @@ export async function cropRecommendationAgentHandler(
   try {
     const aiPromise = (async () => {
       // Prompt construction
-      const { systemPrompt, userPrompt } = buildCropRecommendationPrompt({
+      buildCropRecommendationPrompt({
         farm: { id: farmId, sizeHectares: farmSizeHectares, zoneCode },
         soilProfile: { ph: soilData.ph || 6.5, soilType: soilData.soilType || "Loamy", nitrogenPpm: soilData.nitrogenPpm || 45 },
         weatherSummary: { condition: weatherData.currentCondition || "Sunny", humidityPercent: weatherData.humidityPercent || 60 },

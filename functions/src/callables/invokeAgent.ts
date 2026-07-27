@@ -14,15 +14,15 @@ const CIRCUIT_BREAKER_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
 const CIRCUIT_BREAKER_COOLDOWN_MS = 10 * 60 * 1000; // 10 minutes
 const CIRCUIT_BREAKER_ERROR_THRESHOLD = 5;
 
-export const invokeAgent = functions.https.onCall(async (data, context) => {
-  if (!context.auth) {
+export const invokeAgent = functions.https.onCall(async (request) => {
+  if (!request.auth) {
     throw new functions.https.HttpsError(
       "unauthenticated",
       "Authentication required to invoke AI agents."
     );
   }
 
-  const { agentType, payload } = data;
+  const { agentType, payload } = request.data || {};
   if (!agentType || !payload || !payload.farmId) {
     throw new functions.https.HttpsError(
       "invalid-argument",
