@@ -114,7 +114,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               builder: (context, ref, child) {
                 return FarmerOnboardingStepperScreen(
                   onCompleted: () {
-                    ref.read(onboardingCompletedProvider.notifier).state = true;
+                    ref.read(onboardingCompletedProvider.notifier).completeOnboarding();
                     context.go(QyRoutes.home);
                   },
                 );
@@ -127,7 +127,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               builder: (context, ref, child) {
                 return BuyerOnboardingStepperScreen(
                   onCompleted: () {
-                    ref.read(onboardingCompletedProvider.notifier).state = true;
+                    ref.read(onboardingCompletedProvider.notifier).completeOnboarding();
                     context.go(QyRoutes.buyerDashboard);
                   },
                 );
