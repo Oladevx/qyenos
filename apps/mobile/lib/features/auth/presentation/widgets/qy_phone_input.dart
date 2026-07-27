@@ -19,7 +19,7 @@ const List<QyCountryCode> kSupportedCountries = [
   QyCountryCode(name: 'South Africa', code: '+27', flag: '🇿🇦'),
 ];
 
-class QyPhoneInput extends StatelessWidget {
+class QyPhoneInput extends StatefulWidget {
   const QyPhoneInput({
     super.key,
     required this.selectedCountryCode,
@@ -36,9 +36,39 @@ class QyPhoneInput extends StatelessWidget {
   final bool enabled;
 
   @override
+  State<QyPhoneInput> createState() => _QyPhoneInputState();
+}
+
+class _QyPhoneInputState extends State<QyPhoneInput> {
+  late TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.phoneNumber);
+  }
+
+  @override
+  void didUpdateWidget(covariant QyPhoneInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.phoneNumber != _controller.text) {
+      _controller.text = widget.phoneNumber;
+      _controller.selection = TextSelection.fromPosition(
+        TextPosition(offset: widget.phoneNumber.length),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final currentCountry = kSupportedCountries.firstWhere(
-      (c) => c.code == selectedCountryCode,
+      (c) => c.code == widget.selectedCountryCode,
       orElse: () => kSupportedCountries.first,
     );
 
@@ -68,9 +98,9 @@ class QyPhoneInput extends StatelessWidget {
                     ),
                   );
                 }).toList(),
-                onChanged: enabled
+                onChanged: widget.enabled
                     ? (val) {
-                        if (val != null) onCountryChanged(val);
+                        if (val != null) widget.onCountryChanged(val);
                       }
                     : null,
               ),
@@ -83,13 +113,10 @@ class QyPhoneInput extends StatelessWidget {
           // Phone Number Input Field
           Expanded(
             child: TextField(
-              enabled: enabled,
+              controller: _controller,
+              enabled: widget.enabled,
               keyboardType: TextInputType.phone,
-              controller: TextEditingController(text: phoneNumber)
-                ..selection = TextSelection.fromPosition(
-                  TextPosition(offset: phoneNumber.length),
-                ),
-              onChanged: onPhoneNumberChanged,
+              onChanged: widget.onPhoneNumberChanged,
               decoration: const InputDecoration(
                 hintText: '803 123 4567',
                 contentPadding: EdgeInsets.symmetric(

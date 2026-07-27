@@ -16,6 +16,7 @@ import 'package:qyenos/features/buyer/presentation/screens/buyer_dashboard_scree
 import 'package:qyenos/features/buyer/presentation/screens/buyer_onboarding_stepper_screen.dart';
 import 'package:qyenos/features/farm/presentation/screens/admin_farm_search_screen.dart';
 import 'package:qyenos/features/farm/presentation/screens/farmer_onboarding_stepper_screen.dart';
+import 'package:qyenos/features/home/presentation/screens/farmer_home_screen.dart';
 import 'package:qyenos/features/profile/presentation/screens/public_profile_screen.dart';
 import 'package:qyenos/features/profile/presentation/screens/settings_screen.dart';
 
@@ -147,8 +148,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: QyRoutes.home,
-            builder: (context, state) =>
-                const _PlaceholderScreen(title: 'Home Dashboard'),
+            builder: (context, state) => const FarmerHomeScreen(),
           ),
           GoRoute(
             path: QyRoutes.markets,
