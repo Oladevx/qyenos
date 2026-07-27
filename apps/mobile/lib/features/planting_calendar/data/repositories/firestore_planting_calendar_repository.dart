@@ -179,9 +179,17 @@ class FirestorePlantingCalendarRepository
         (existing) async {
           final updatedTasks = existing.tasks.map((task) {
             if (task.taskId != taskId) return task;
-            return task.copyWith(
+            return PlantingCalendarTask(
+              taskId: task.taskId,
+              title: task.title,
+              dueDate: task.dueDate,
+              stage: task.stage,
+              stageOrder: task.stageOrder,
               completed: completed,
+              description: task.description,
               completedAt: completed ? DateTime.now() : null,
+              lastReminderSentAt: task.lastReminderSentAt,
+              stageTips: task.stageTips,
             );
           }).toList();
 
