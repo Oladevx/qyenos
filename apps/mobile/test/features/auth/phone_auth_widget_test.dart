@@ -13,13 +13,16 @@ void main() {
     testWidgets('renders country code picker defaulting to +234 (Nigeria)', (tester) async {
       String selectedCode = '+234';
       String phone = '';
+      final controller = TextEditingController(text: phone);
+      final focusNode = FocusNode();
 
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
             body: QyPhoneInput(
+              controller: controller,
+              focusNode: focusNode,
               selectedCountryCode: selectedCode,
-              phoneNumber: phone,
               onCountryChanged: (code) => selectedCode = code,
               onPhoneNumberChanged: (phoneNum) => phone = phoneNum,
             ),
@@ -29,6 +32,9 @@ void main() {
 
       expect(find.text('🇳🇬 +234'), findsOneWidget);
       expect(find.byType(TextField), findsOneWidget);
+
+      controller.dispose();
+      focusNode.dispose();
     });
   });
 

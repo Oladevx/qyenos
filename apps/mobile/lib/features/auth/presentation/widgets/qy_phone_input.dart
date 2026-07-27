@@ -19,56 +19,28 @@ const List<QyCountryCode> kSupportedCountries = [
   QyCountryCode(name: 'South Africa', code: '+27', flag: '🇿🇦'),
 ];
 
-class QyPhoneInput extends StatefulWidget {
+class QyPhoneInput extends StatelessWidget {
   const QyPhoneInput({
     super.key,
     required this.selectedCountryCode,
-    required this.phoneNumber,
+    required this.controller,
+    required this.focusNode,
     required this.onCountryChanged,
     required this.onPhoneNumberChanged,
     this.enabled = true,
   });
 
   final String selectedCountryCode;
-  final String phoneNumber;
+  final TextEditingController controller;
+  final FocusNode focusNode;
   final ValueChanged<String> onCountryChanged;
   final ValueChanged<String> onPhoneNumberChanged;
   final bool enabled;
 
   @override
-  State<QyPhoneInput> createState() => _QyPhoneInputState();
-}
-
-class _QyPhoneInputState extends State<QyPhoneInput> {
-  late TextEditingController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(text: widget.phoneNumber);
-  }
-
-  @override
-  void didUpdateWidget(covariant QyPhoneInput oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.phoneNumber != _controller.text) {
-      _controller.text = widget.phoneNumber;
-      _controller.selection = TextSelection.fromPosition(
-        TextPosition(offset: widget.phoneNumber.length),
-      );
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final currentCountry = kSupportedCountries.firstWhere(
-      (c) => c.code == widget.selectedCountryCode,
+      (c) => c.code == selectedCountryCode,
       orElse: () => kSupportedCountries.first,
     );
 
@@ -98,9 +70,9 @@ class _QyPhoneInputState extends State<QyPhoneInput> {
                     ),
                   );
                 }).toList(),
-                onChanged: widget.enabled
+                onChanged: enabled
                     ? (val) {
-                        if (val != null) widget.onCountryChanged(val);
+                        if (val != null) onCountryChanged(val);
                       }
                     : null,
               ),
@@ -113,10 +85,11 @@ class _QyPhoneInputState extends State<QyPhoneInput> {
           // Phone Number Input Field
           Expanded(
             child: TextField(
-              controller: _controller,
-              enabled: widget.enabled,
+              controller: controller,
+              focusNode: focusNode,
+              enabled: enabled,
               keyboardType: TextInputType.phone,
-              onChanged: widget.onPhoneNumberChanged,
+              onChanged: onPhoneNumberChanged,
               decoration: const InputDecoration(
                 hintText: '803 123 4567',
                 contentPadding: EdgeInsets.symmetric(

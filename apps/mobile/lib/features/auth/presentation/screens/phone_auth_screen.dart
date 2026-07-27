@@ -21,7 +21,24 @@ class PhoneAuthScreen extends ConsumerStatefulWidget {
 }
 
 class _PhoneAuthScreenState extends ConsumerState<PhoneAuthScreen> {
+  late final TextEditingController _phoneController;
+  late final FocusNode _phoneFocusNode;
   String _enteredOtp = '';
+
+  @override
+  void initState() {
+    super.initState();
+    final initialPhone = ref.read(phoneAuthProvider).phoneNumber;
+    _phoneController = TextEditingController(text: initialPhone);
+    _phoneFocusNode = FocusNode();
+  }
+
+  @override
+  void dispose() {
+    _phoneController.dispose();
+    _phoneFocusNode.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -79,8 +96,9 @@ class _PhoneAuthScreenState extends ConsumerState<PhoneAuthScreen> {
               if (!isOtpStep) ...[
                 // Phone input step
                 QyPhoneInput(
+                  controller: _phoneController,
+                  focusNode: _phoneFocusNode,
                   selectedCountryCode: state.countryCode,
-                  phoneNumber: state.phoneNumber,
                   enabled: !state.isLoading,
                   onCountryChanged: notifier.updateCountryCode,
                   onPhoneNumberChanged: notifier.updatePhoneNumber,
