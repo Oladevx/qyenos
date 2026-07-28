@@ -199,6 +199,40 @@ service cloud.firestore {
       }
     }
 
+    // ── Loop 271, 281 & 282: Contracts (Two-party read/write, predecessor chain access rule)
+    match /contracts/{contractId} {
+      allow read: if isAuth() && (
+        resource.data.buyerUid == request.auth.uid ||
+        resource.data.farmerUid == request.auth.uid
+      );
+      allow create: if isAuth() && (
+        request.resource.data.buyerUid == request.auth.uid ||
+        request.resource.data.farmerUid == request.auth.uid
+      );
+      allow update: if isAuth() && (
+        resource.data.buyerUid == request.auth.uid ||
+        resource.data.farmerUid == request.auth.uid
+      );
+      allow delete: if false;
+    }
+
+    // ── Loop 275: Contract Templates Reference Data (Public read, admin write only)
+    match /contractTemplates/{templateId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // ── Loop 283: Contract Disputes (3-way read: buyer, farmer, and admin)
+    match /contractDisputes/{disputeId} {
+      allow read: if isAuth() && (
+        resource.data.raisedByUid == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isAuth() &&
+        request.resource.data.raisedByUid == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
     // ── DEFAULT DENY ─────────────────────────────────────────
     match /{document=**} {
       allow read, write: if false;

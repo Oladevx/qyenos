@@ -41,6 +41,8 @@ import 'package:qyenos/features/marketplace/presentation/screens/marketplace_bro
 import 'package:qyenos/features/marketplace/presentation/screens/listing_creation_screen.dart';
 import 'package:qyenos/features/marketplace/presentation/screens/my_listings_screen.dart';
 import 'package:qyenos/features/marketplace/presentation/screens/saved_listings_screen.dart';
+import 'package:qyenos/features/contract_farming/presentation/screens/contract_creation_screen.dart';
+import 'package:qyenos/features/contract_farming/presentation/screens/my_contracts_screen.dart';
 
 // ── Route Constants ───────────────────────────────────────────
 
@@ -170,6 +172,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: QyRoutes.buyerDashboard,
         builder: (context, state) => const BuyerDashboardScreen(),
+      ),
+
+      // ── Contract Farming Routes (Batch 13 — Loops 271–290) ────
+      GoRoute(
+        path: '/contracts/my-contracts',
+        builder: (context, state) => const MyContractsScreen(),
+      ),
+      GoRoute(
+        path: '/contracts/create',
+        builder: (context, state) => ContractCreationScreen(
+          farmId: state.uri.queryParameters['farmId'] ?? 'farm_001',
+          targetFarmerUid: state.uri.queryParameters['farmerUid'],
+          targetBuyerUid: state.uri.queryParameters['buyerUid'],
+          isFarmerInitiated: state.uri.queryParameters['isFarmer'] == 'true',
+        ),
       ),
 
       // ── Main Shell (Bottom Nav) ─────────────────────────────

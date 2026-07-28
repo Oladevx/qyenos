@@ -114,6 +114,19 @@ enum AnalyticsEvent {
   marketplaceListingClosedEarly,
   farmerReviewSubmitted,
   farmerReputationViewed,
+
+  // Contract Farming Phase (Batch 13 — Loops 271–290)
+  contractProposed,
+  contractAppliedByFarmer,
+  contractAccepted,
+  contractRejected,
+  contractCountered,
+  contractCompleted,
+  contractDisputeFlagged,
+  contractMilestoneAdded,
+  contractPdfGenerated,
+  contractPdfDownloaded,
+  contractHistoryViewed,
 }
 
 // ── Service ───────────────────────────────────────────────────
@@ -295,5 +308,16 @@ class AnalyticsService {
         AnalyticsEvent.marketplaceListingClosedEarly => 'marketplace_listing_closed_early',
         AnalyticsEvent.farmerReviewSubmitted => 'farmer_review_submitted',
         AnalyticsEvent.farmerReputationViewed => 'farmer_reputation_viewed',
+        AnalyticsEvent.contractProposed => 'contract_proposed',
+        AnalyticsEvent.contractAppliedByFarmer => 'contract_applied_by_farmer',
+        AnalyticsEvent.contractAccepted => 'contract_accepted',
+        AnalyticsEvent.contractRejected => 'contract_rejected',
+        AnalyticsEvent.contractCountered => 'contract_countered',
+        AnalyticsEvent.contractCompleted => 'contract_completed',
+        AnalyticsEvent.contractDisputeFlagged => 'contract_dispute_flagged',
+        AnalyticsEvent.contractMilestoneAdded => 'contract_milestone_added',
+        AnalyticsEvent.contractPdfGenerated => 'contract_pdf_generated',
+        AnalyticsEvent.contractPdfDownloaded => 'contract_pdf_downloaded',
+        AnalyticsEvent.contractHistoryViewed => 'contract_history_viewed',
       };
 }

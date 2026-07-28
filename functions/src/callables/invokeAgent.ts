@@ -12,6 +12,7 @@ import { executeCropRecommendationFallback } from "../agents/cropRecommendationF
 import { calculateProfitability } from "../agents/profitabilityCalculator";
 import { buyerMatchingAgentHandler } from "../agents/buyerMatchingAgentHandler";
 import { profitabilityAgentHandler } from "../agents/profitabilityAgentHandler";
+import { contractFarmingAgentHandler } from "../agents/contractFarmingAgentHandler";
 
 const CIRCUIT_BREAKER_WINDOW_MS = 5 * 60 * 1000; // 5 minutes
 const CIRCUIT_BREAKER_COOLDOWN_MS = 10 * 60 * 1000; // 10 minutes
@@ -119,6 +120,12 @@ export const invokeAgent = functions.https.onCall(async (request) => {
       };
     } else if (agentType === "profitability") {
       const response = await profitabilityAgentHandler(payload, request.auth.uid);
+      return {
+        success: true,
+        data: response,
+      };
+    } else if (agentType === "contractFarming") {
+      const response = await contractFarmingAgentHandler(payload);
       return {
         success: true,
         data: response,
