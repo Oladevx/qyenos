@@ -172,6 +172,33 @@ service cloud.firestore {
       allow read, write: if isAuth();
     }
 
+    // ── Loop 241 & 251: Marketplace Produce Listings (Status-gated public read, farm-owner write)
+    match /marketplaceListings/{listingId} {
+      allow read: if isAuth() && (
+        resource.data.status == 'published' ||
+        resource.data.farmerUid == request.auth.uid
+      );
+      allow create: if isAuth() &&
+        request.resource.data.farmerUid == request.auth.uid;
+      allow update, delete: if isAuth() &&
+        resource.data.farmerUid == request.auth.uid;
+    }
+
+    // ── Loop 249 & 251: Saved Listings (Owner-only private collection per user)
+    match /savedListings/{uid}/saved/{listingId} {
+      allow read, write: if isOwner(uid);
+    }
+
+    // ── Loop 268 & 269: Farmer Reputation Reviews (Public read, callable write only, immutable)
+    match /farmerReviews/{farmerUid} {
+      allow read: if true;
+      allow write: if false;
+      match /reviews/{reviewId} {
+        allow read: if true;
+        allow write: if false; // Direct client writes denied — enforced via submitFarmerReview callable
+      }
+    }
+
     // ── DEFAULT DENY ─────────────────────────────────────────
     match /{document=**} {
       allow read, write: if false;

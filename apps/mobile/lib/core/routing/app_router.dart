@@ -37,6 +37,10 @@ import 'package:qyenos/features/market_demand/presentation/screens/my_reservatio
 import 'package:qyenos/features/messaging/presentation/screens/message_thread_screen.dart';
 import 'package:qyenos/features/profile/presentation/screens/public_profile_screen.dart';
 import 'package:qyenos/features/profile/presentation/screens/settings_screen.dart';
+import 'package:qyenos/features/marketplace/presentation/screens/marketplace_browse_screen.dart';
+import 'package:qyenos/features/marketplace/presentation/screens/listing_creation_screen.dart';
+import 'package:qyenos/features/marketplace/presentation/screens/my_listings_screen.dart';
+import 'package:qyenos/features/marketplace/presentation/screens/saved_listings_screen.dart';
 
 // ── Route Constants ───────────────────────────────────────────
 
@@ -321,6 +325,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => SavedScenariosListScreen(
           farmId: state.pathParameters['farmId'] ?? 'farm_001',
         ),
+      ),
+      GoRoute(
+        path: '/markets/browse',
+        builder: (context, state) => const MarketplaceBrowseScreen(),
+      ),
+      GoRoute(
+        path: '/farms/:farmId/create-listing',
+        builder: (context, state) => ListingCreationScreen(
+          farmId: state.pathParameters['farmId'] ?? 'farm_001',
+        ),
+      ),
+      GoRoute(
+        path: '/farms/:farmId/my-listings',
+        builder: (context, state) => MyListingsScreen(
+          farmId: state.pathParameters['farmId'] ?? 'farm_001',
+        ),
+      ),
+      GoRoute(
+        path: '/buyer/saved-listings',
+        builder: (context, state) => const SavedListingsScreen(),
       ),
     ],
   );

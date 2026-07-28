@@ -98,15 +98,40 @@ enum AnalyticsEvent {
   profitScenariosCompared,
   homeDashboardViewed,
   nextActionTapped,
+
+  // Farmer & Buyer Marketplace Phase (Batch 12 — Loops 241–270)
+  marketplaceListingDraftCreated,
+  marketplaceListingPublished,
+  marketplaceBrowseViewed,
+  marketplaceCertificationFilterUsed,
+  marketplaceSearchPerformed,
+  marketplaceMapViewToggled,
+  marketplaceListingDetailViewed,
+  listingMessageThreadStarted,
+  listingSaved,
+  listingUnsaved,
+  marketplaceListingEdited,
+  marketplaceListingClosedEarly,
+  farmerReviewSubmitted,
+  farmerReputationViewed,
 }
 
 // ── Service ───────────────────────────────────────────────────
 
 class AnalyticsService {
   AnalyticsService({FirebaseAnalytics? analytics})
-      : _analytics = analytics ?? FirebaseAnalytics.instance;
+      : _analytics = analytics;
 
-  final FirebaseAnalytics _analytics;
+  final FirebaseAnalytics? _analytics;
+
+  FirebaseAnalytics? get _instance {
+    if (_analytics != null) return _analytics;
+    try {
+      return FirebaseAnalytics.instance;
+    } catch (_) {
+      return null;
+    }
+  }
 
   /// Log a typed event from the [AnalyticsEvent] registry.
   Future<void> logEvent(
@@ -115,7 +140,10 @@ class AnalyticsService {
   }) async {
     try {
       final name = _eventNameToString(event);
-      await _analytics.logEvent(name: name, parameters: parameters);
+      final inst = _instance;
+      if (inst != null) {
+        await inst.logEvent(name: name, parameters: parameters);
+      }
       if (kDebugMode) {
         debugPrint('📊 Analytics: $name params: $parameters');
       }
@@ -142,9 +170,12 @@ class AnalyticsService {
     String country = 'NG',
   }) async {
     try {
-      await _analytics.setUserProperty(name: 'user_role', value: role);
-      await _analytics.setUserProperty(name: 'user_locale', value: locale);
-      await _analytics.setUserProperty(name: 'user_country', value: country);
+      final inst = _instance;
+      if (inst != null) {
+        await inst.setUserProperty(name: 'user_role', value: role);
+        await inst.setUserProperty(name: 'user_locale', value: locale);
+        await inst.setUserProperty(name: 'user_country', value: country);
+      }
     } catch (e) {
       if (kDebugMode) {
         debugPrint('⚠️ Analytics setUserContext failed: $e');
@@ -250,5 +281,19 @@ class AnalyticsService {
         AnalyticsEvent.profitScenariosCompared => 'profit_scenarios_compared',
         AnalyticsEvent.homeDashboardViewed => 'home_dashboard_viewed',
         AnalyticsEvent.nextActionTapped => 'next_action_tapped',
+        AnalyticsEvent.marketplaceListingDraftCreated => 'marketplace_listing_draft_created',
+        AnalyticsEvent.marketplaceListingPublished => 'marketplace_listing_published',
+        AnalyticsEvent.marketplaceBrowseViewed => 'marketplace_browse_viewed',
+        AnalyticsEvent.marketplaceCertificationFilterUsed => 'marketplace_certification_filter_used',
+        AnalyticsEvent.marketplaceSearchPerformed => 'marketplace_search_performed',
+        AnalyticsEvent.marketplaceMapViewToggled => 'marketplace_map_view_toggled',
+        AnalyticsEvent.marketplaceListingDetailViewed => 'marketplace_listing_detail_viewed',
+        AnalyticsEvent.listingMessageThreadStarted => 'listing_message_thread_started',
+        AnalyticsEvent.listingSaved => 'listing_saved',
+        AnalyticsEvent.listingUnsaved => 'listing_unsaved',
+        AnalyticsEvent.marketplaceListingEdited => 'marketplace_listing_edited',
+        AnalyticsEvent.marketplaceListingClosedEarly => 'marketplace_listing_closed_early',
+        AnalyticsEvent.farmerReviewSubmitted => 'farmer_review_submitted',
+        AnalyticsEvent.farmerReputationViewed => 'farmer_reputation_viewed',
       };
 }

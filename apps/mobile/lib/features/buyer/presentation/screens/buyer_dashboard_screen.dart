@@ -143,7 +143,10 @@ class BuyerDashboardScreen extends ConsumerWidget {
                 title: 'Browse Farmer Produce Listings',
                 subtitle: 'Explore available harvest batches from verified regional farms.',
                 icon: Icons.storefront_outlined,
-                badgeText: 'Coming in Loop 244',
+                badgeText: 'LIVE',
+                onTapOverride: () {
+                  Navigator.of(context).pushNamed('/markets/browse');
+                },
               ),
               const SizedBox(height: QySpacing.md),
               _buildFeatureTile(
@@ -166,6 +169,7 @@ class BuyerDashboardScreen extends ConsumerWidget {
     required String subtitle,
     required IconData icon,
     required String badgeText,
+    VoidCallback? onTapOverride,
   }) {
     return Card(
       child: ListTile(
@@ -178,19 +182,24 @@ class BuyerDashboardScreen extends ConsumerWidget {
         trailing: Container(
           padding: const EdgeInsets.symmetric(horizontal: QySpacing.sm, vertical: 4),
           decoration: BoxDecoration(
-            color: QyColors.neutral200,
+            color: badgeText == 'LIVE' ? QyColors.primary100 : QyColors.neutral200,
             borderRadius: BorderRadius.circular(4),
           ),
           child: Text(
             badgeText,
-            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: QyColors.neutral700),
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.bold,
+              color: badgeText == 'LIVE' ? QyColors.primary900 : QyColors.neutral700,
+            ),
           ),
         ),
-        onTap: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('$title ($badgeText)')),
-          );
-        },
+        onTap: onTapOverride ??
+            () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('$title ($badgeText)')),
+              );
+            },
       ),
     );
   }
