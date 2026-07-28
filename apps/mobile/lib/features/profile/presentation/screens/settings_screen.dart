@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:qyenos/core/di/app_providers.dart';
 import 'package:qyenos/core/routing/app_router.dart';
 import 'package:qyenos/core/theme/design_tokens.dart';
+import 'package:qyenos/features/auth/domain/models/user_role.dart';
 import 'package:qyenos/features/auth/presentation/providers/phone_auth_provider.dart';
 import 'package:qyenos/features/profile/presentation/screens/language_selection_screen.dart';
 import 'package:qyenos/features/profile/presentation/screens/notification_preferences_screen.dart';
@@ -30,6 +31,41 @@ class SettingsScreen extends ConsumerWidget {
               'ACCOUNT & PROFILE',
               style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: QyColors.neutral600),
             ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.swap_horiz, color: QyColors.primary700),
+            title: const Text('Active Operating Role'),
+            subtitle: Text('Current: ${ref.watch(activeRoleProvider).displayName}'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () {
+              showModalBottomSheet(
+                context: context,
+                builder: (ctx) => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    ListTile(
+                      leading: const Text('🌾', style: TextStyle(fontSize: 20)),
+                      title: const Text('Farmer / Producer View'),
+                      onTap: () {
+                        ref.read(activeRoleProvider.notifier).setRole(UserRole.farmer);
+                        Navigator.pop(ctx);
+                        context.go(QyRoutes.home);
+                      },
+                    ),
+                    ListTile(
+                      leading: const Text('🏪', style: TextStyle(fontSize: 20)),
+                      title: const Text('Buyer / Aggregator View'),
+                      onTap: () {
+                        ref.read(activeRoleProvider.notifier).setRole(UserRole.buyer);
+                        Navigator.pop(ctx);
+                        context.go(QyRoutes.home);
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                ),
+              );
+            },
           ),
           ListTile(
             leading: const Icon(Icons.person_outline, color: QyColors.primary700),

@@ -21,7 +21,9 @@ import 'package:qyenos/features/crop_recommendation/presentation/screens/crop_re
 import 'package:qyenos/core/theme/design_tokens.dart';
 import 'package:qyenos/features/farm/presentation/screens/admin_farm_search_screen.dart';
 import 'package:qyenos/features/farm/presentation/screens/farmer_onboarding_stepper_screen.dart';
+import 'package:qyenos/features/auth/domain/models/user_role.dart';
 import 'package:qyenos/features/home/presentation/screens/farmer_home_dashboard.dart';
+import 'package:qyenos/features/home/presentation/screens/farmer_home_screen.dart';
 import 'package:qyenos/features/profit_calculator/presentation/screens/profit_calculator_screen.dart';
 import 'package:qyenos/features/profit_calculator/presentation/screens/saved_scenarios_list_screen.dart';
 import 'package:qyenos/features/planting_calendar/domain/entities/planting_calendar.dart';
@@ -195,7 +197,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: QyRoutes.home,
-            builder: (context, state) => const FarmerHomeDashboard(),
+            builder: (context, state) => Consumer(
+              builder: (context, ref, child) {
+                final activeRole = ref.watch(activeRoleProvider);
+                if (activeRole == UserRole.buyer) {
+                  return const BuyerDashboardScreen();
+                }
+                return const FarmerHomeScreen();
+              },
+            ),
           ),
           GoRoute(
             path: QyRoutes.markets,

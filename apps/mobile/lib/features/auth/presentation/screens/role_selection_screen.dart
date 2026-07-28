@@ -37,7 +37,7 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
 
   Future<void> _submitRole() async {
     setState(() => _isLoading = true);
-    await Future<void>.delayed(const Duration(milliseconds: 400));
+    await ref.read(activeRoleProvider.notifier).setRole(_selectedRole);
 
     if (!mounted) return;
     setState(() => _isLoading = false);
@@ -50,7 +50,7 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
       context.go(QyRoutes.buyerCreate);
     } else {
       // Direct to main dashboard for other roles
-      ref.read(onboardingCompletedProvider.notifier).state = true;
+      ref.read(onboardingCompletedProvider.notifier).completeOnboarding();
       context.go(QyRoutes.home);
     }
   }

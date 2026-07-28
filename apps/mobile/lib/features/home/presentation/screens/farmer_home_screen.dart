@@ -9,6 +9,7 @@ import 'package:qyenos/core/di/app_providers.dart';
 import 'package:qyenos/core/routing/app_router.dart';
 import 'package:qyenos/core/theme/app_text_styles.dart';
 import 'package:qyenos/core/theme/design_tokens.dart';
+import 'package:qyenos/features/auth/domain/models/user_role.dart';
 import 'package:qyenos/features/farm/domain/entities/farm.dart';
 import 'package:qyenos/features/farm/domain/entities/farm_type.dart';
 import 'package:qyenos/features/farm/presentation/providers/farm_providers.dart';
@@ -47,6 +48,36 @@ class FarmerHomeScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('QYENOS Operating Base'),
         actions: [
+          PopupMenuButton<UserRole>(
+            icon: const Icon(Icons.swap_horiz, color: QyColors.primary900),
+            tooltip: 'Switch Operating Mode',
+            onSelected: (role) async {
+              await ref.read(activeRoleProvider.notifier).setRole(role);
+              if (context.mounted) {
+                context.go(QyRoutes.home);
+              }
+            },
+            itemBuilder: (ctx) => [
+              const PopupMenuItem(
+                value: UserRole.farmer,
+                child: Row(
+                  children: [
+                    Text('🌾 '),
+                    Text('Farmer Operating View (Active)'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: UserRole.buyer,
+                child: Row(
+                  children: [
+                    Text('🏪 '),
+                    Text('Switch to Buyer Operating View'),
+                  ],
+                ),
+              ),
+            ],
+          ),
           IconButton(
             icon: const Icon(Icons.notifications_outlined),
             onPressed: () {

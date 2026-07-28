@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:qyenos/core/routing/route_guards.dart';
+import 'package:qyenos/features/auth/domain/models/user_role.dart';
 import 'package:qyenos/features/auth/domain/models/phone_auth_state.dart';
 import 'package:qyenos/features/auth/presentation/providers/phone_auth_provider.dart';
 
@@ -29,6 +30,34 @@ class OnboardingNotifier extends StateNotifier<bool> {
     state = true;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('qyenos_onboarding_completed', true);
+  }
+}
+
+// ── Active User Role (Persisted) ──────────────────────────────
+final activeRoleProvider = StateNotifierProvider<ActiveRoleNotifier, UserRole>((ref) {
+  return ActiveRoleNotifier();
+});
+
+class ActiveRoleNotifier extends StateNotifier<UserRole> {
+  ActiveRoleNotifier() : super(UserRole.farmer) {
+    _init();
+  }
+
+  Future<void> _init() async {
+    final prefs = await SharedPreferences.getInstance();
+    final roleName = prefs.getString('qyenos_active_role');
+    if (roleName != null) {
+      state = UserRole.values.firstWhere(
+        (r) => r.name == roleName,
+        orElse: () => UserRole.farmer,
+      );
+    }
+  }
+
+  Future<void> setRole(UserRole role) async {
+    state = role;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('qyenos_active_role', role.name);
   }
 }
 

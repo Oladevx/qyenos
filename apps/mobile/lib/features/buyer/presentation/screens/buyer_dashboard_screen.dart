@@ -1,11 +1,15 @@
 // QYENOS — Buyer Presentation Screens: BuyerDashboardScreen
-// Loop 108: Central home dashboard for buyer accounts with coming-soon tiles and business metrics.
+// Loop 108: Central home dashboard for buyer accounts with live feature navigation grid.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import 'package:qyenos/core/di/app_providers.dart';
+import 'package:qyenos/core/routing/app_router.dart';
 import 'package:qyenos/core/theme/app_text_styles.dart';
 import 'package:qyenos/core/theme/design_tokens.dart';
+import 'package:qyenos/features/auth/domain/models/user_role.dart';
 import 'package:qyenos/features/buyer/domain/entities/buyer_type.dart';
 import 'package:qyenos/features/buyer/presentation/providers/buyer_providers.dart';
 import 'package:qyenos/features/buyer/presentation/screens/buyer_business_verification_screen.dart';
@@ -29,8 +33,39 @@ class BuyerDashboardScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Buyer Operating Dashboard'),
+        title: const Text('Buyer Operating Base'),
         actions: [
+          // Role Switcher Button
+          PopupMenuButton<UserRole>(
+            icon: const Icon(Icons.swap_horiz, color: QyColors.primary900),
+            tooltip: 'Switch Operating Mode',
+            onSelected: (role) async {
+              await ref.read(activeRoleProvider.notifier).setRole(role);
+              if (context.mounted) {
+                context.go(QyRoutes.home);
+              }
+            },
+            itemBuilder: (ctx) => [
+              const PopupMenuItem(
+                value: UserRole.farmer,
+                child: Row(
+                  children: [
+                    Text('🌾 '),
+                    Text('Switch to Farmer View'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem(
+                value: UserRole.buyer,
+                child: Row(
+                  children: [
+                    Text('🏪 '),
+                    Text('Buyer Operating View (Active)'),
+                  ],
+                ),
+              ),
+            ],
+          ),
           IconButton(
             icon: const Icon(Icons.group_outlined),
             tooltip: 'Team Members',
@@ -124,20 +159,25 @@ class BuyerDashboardScreen extends ConsumerWidget {
               ),
               const SizedBox(height: QySpacing.xl),
 
-              // Feature Navigation Grid
+              // Feature Navigation Grid — LIVE Actions
               Text(
-                'Marketplace Actions',
+                'Marketplace & Commercial Actions',
                 style: QyTextStyles.titleLarge.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: QySpacing.md),
+
               _buildFeatureTile(
                 context,
                 title: 'Post Produce Demand Request',
                 subtitle: 'Specify crop quantities, required quality grade, and target delivery date.',
                 icon: Icons.add_shopping_cart,
-                badgeText: 'Coming in Loop 197',
+                badgeText: 'LIVE',
+                onTapOverride: () {
+                  context.push('/markets/demands/new');
+                },
               ),
               const SizedBox(height: QySpacing.md),
+
               _buildFeatureTile(
                 context,
                 title: 'Browse Farmer Produce Listings',
@@ -145,16 +185,44 @@ class BuyerDashboardScreen extends ConsumerWidget {
                 icon: Icons.storefront_outlined,
                 badgeText: 'LIVE',
                 onTapOverride: () {
-                  Navigator.of(context).pushNamed('/markets/browse');
+                  context.push('/markets/browse');
                 },
               ),
               const SizedBox(height: QySpacing.md),
+
               _buildFeatureTile(
                 context,
                 title: 'My Contract Farming Agreements',
-                subtitle: 'Manage active forward contracts with partner farm cooperatives.',
+                subtitle: 'Manage active forward contracts & milestone payments with farmers.',
                 icon: Icons.handshake_outlined,
-                badgeText: 'Coming in Loop 289',
+                badgeText: 'LIVE',
+                onTapOverride: () {
+                  context.push('/contracts/my-contracts');
+                },
+              ),
+              const SizedBox(height: QySpacing.md),
+
+              _buildFeatureTile(
+                context,
+                title: 'My Demand Reservations',
+                subtitle: 'Track farmer commitments against your posted produce demands.',
+                icon: Icons.bookmark_added_outlined,
+                badgeText: 'LIVE',
+                onTapOverride: () {
+                  context.push('/markets/reservations');
+                },
+              ),
+              const SizedBox(height: QySpacing.md),
+
+              _buildFeatureTile(
+                context,
+                title: 'Saved Farmer Listings',
+                subtitle: 'Access bookmarked produce listings from verified regional producers.',
+                icon: Icons.bookmark_border,
+                badgeText: 'LIVE',
+                onTapOverride: () {
+                  context.push('/buyer/saved-listings');
+                },
               ),
             ],
           ),
@@ -194,12 +262,7 @@ class BuyerDashboardScreen extends ConsumerWidget {
             ),
           ),
         ),
-        onTap: onTapOverride ??
-            () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('$title ($badgeText)')),
-              );
-            },
+        onTap: onTapOverride,
       ),
     );
   }
