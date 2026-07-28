@@ -45,6 +45,13 @@ import 'package:qyenos/features/marketplace/presentation/screens/my_listings_scr
 import 'package:qyenos/features/marketplace/presentation/screens/saved_listings_screen.dart';
 import 'package:qyenos/features/contract_farming/presentation/screens/contract_creation_screen.dart';
 import 'package:qyenos/features/contract_farming/presentation/screens/my_contracts_screen.dart';
+import 'package:qyenos/features/home/presentation/screens/role_dashboards/admin_dashboard_screen.dart';
+import 'package:qyenos/features/home/presentation/screens/role_dashboards/equipment_owner_dashboard_screen.dart';
+import 'package:qyenos/features/home/presentation/screens/role_dashboards/financier_dashboard_screen.dart';
+import 'package:qyenos/features/home/presentation/screens/role_dashboards/government_dashboard_screen.dart';
+import 'package:qyenos/features/home/presentation/screens/role_dashboards/logistics_dashboard_screen.dart';
+import 'package:qyenos/features/home/presentation/screens/role_dashboards/processor_dashboard_screen.dart';
+import 'package:qyenos/features/home/presentation/screens/role_dashboards/storage_operator_dashboard_screen.dart';
 
 // ── Route Constants ───────────────────────────────────────────
 
@@ -200,10 +207,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => Consumer(
               builder: (context, ref, child) {
                 final activeRole = ref.watch(activeRoleProvider);
-                if (activeRole == UserRole.buyer) {
-                  return const BuyerDashboardScreen();
+                switch (activeRole) {
+                  case UserRole.farmer:
+                    return const FarmerHomeScreen();
+                  case UserRole.buyer:
+                    return const BuyerDashboardScreen();
+                  case UserRole.logistics:
+                    return const LogisticsDashboardScreen();
+                  case UserRole.storageOperator:
+                    return const StorageOperatorDashboardScreen();
+                  case UserRole.equipmentOwner:
+                    return const EquipmentOwnerDashboardScreen();
+                  case UserRole.processor:
+                    return const ProcessorDashboardScreen();
+                  case UserRole.financier:
+                    return const FinancierDashboardScreen();
+                  case UserRole.government:
+                    return const GovernmentDashboardScreen();
+                  case UserRole.admin:
+                    return const AdminDashboardScreen();
                 }
-                return const FarmerHomeScreen();
               },
             ),
           ),
@@ -382,6 +405,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 class RouterNotifier extends ChangeNotifier {
   RouterNotifier(this._ref) {
     _ref.listen(authStateProvider, (_, __) => notifyListeners());
+    _ref.listen(activeRoleProvider, (_, __) => notifyListeners());
   }
   final Ref _ref;
 }

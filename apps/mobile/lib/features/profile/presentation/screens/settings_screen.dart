@@ -40,29 +40,30 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () {
               showModalBottomSheet(
                 context: context,
-                builder: (ctx) => Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ListTile(
-                      leading: const Text('🌾', style: TextStyle(fontSize: 20)),
-                      title: const Text('Farmer / Producer View'),
-                      onTap: () {
-                        ref.read(activeRoleProvider.notifier).setRole(UserRole.farmer);
-                        Navigator.pop(ctx);
-                        context.go(QyRoutes.home);
-                      },
+                isScrollControlled: true,
+                builder: (ctx) => SafeArea(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.all(16.0),
+                          child: Text('Select Operating Base Role', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                        ),
+                        ...UserRole.values.map((role) => ListTile(
+                              leading: Text(role.iconAsset, style: const TextStyle(fontSize: 20)),
+                              title: Text(role.displayName),
+                              subtitle: Text(role.description, maxLines: 1, overflow: TextOverflow.ellipsis),
+                              onTap: () {
+                                ref.read(activeRoleProvider.notifier).setRole(role);
+                                Navigator.pop(ctx);
+                                context.go(QyRoutes.home);
+                              },
+                            )),
+                        const SizedBox(height: 16),
+                      ],
                     ),
-                    ListTile(
-                      leading: const Text('🏪', style: TextStyle(fontSize: 20)),
-                      title: const Text('Buyer / Aggregator View'),
-                      onTap: () {
-                        ref.read(activeRoleProvider.notifier).setRole(UserRole.buyer);
-                        Navigator.pop(ctx);
-                        context.go(QyRoutes.home);
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                  ],
+                  ),
                 ),
               );
             },
