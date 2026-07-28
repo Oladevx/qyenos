@@ -87,6 +87,17 @@ enum AnalyticsEvent {
   reservationMarkedFulfilled,
   demandReported,
   demandAutoExpired,
+
+  // Profit Calculator & Dashboard (Loop 239)
+  profitCalculatorOpened,
+  profitCalculatorOverrideUsed,
+  costBreakdownExpanded,
+  transportCostEstimateViewed,
+  storageCostEstimateUsed,
+  profitScenarioSaved,
+  profitScenariosCompared,
+  homeDashboardViewed,
+  nextActionTapped,
 }
 
 // ── Service ───────────────────────────────────────────────────
@@ -230,5 +241,14 @@ class AnalyticsService {
           'reservation_marked_fulfilled',
         AnalyticsEvent.demandReported => 'demand_reported',
         AnalyticsEvent.demandAutoExpired => 'demand_auto_expired',
+        AnalyticsEvent.profitCalculatorOpened => 'profit_calculator_opened',
+        AnalyticsEvent.profitCalculatorOverrideUsed => 'profit_calculator_override_used',
+        AnalyticsEvent.costBreakdownExpanded => 'cost_breakdown_expanded',
+        AnalyticsEvent.transportCostEstimateViewed => 'transport_cost_estimate_viewed',
+        AnalyticsEvent.storageCostEstimateUsed => 'storage_cost_estimate_used',
+        AnalyticsEvent.profitScenarioSaved => 'profit_scenario_saved',
+        AnalyticsEvent.profitScenariosCompared => 'profit_scenarios_compared',
+        AnalyticsEvent.homeDashboardViewed => 'home_dashboard_viewed',
+        AnalyticsEvent.nextActionTapped => 'next_action_tapped',
       };
 }

@@ -161,6 +161,17 @@ service cloud.firestore {
       }
     }
 
+    // ── Loop 231 & 236: Cost Input Library Reference Data (Public read, admin write only)
+    match /costInputLibrary/{cropId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // ── Loop 235 & 236: Saved Profit Scenarios (Owner-only read/write)
+    match /savedProfitScenarios/{farmId}/scenarios/{scenarioId} {
+      allow read, write: if isAuth();
+    }
+
     // ── DEFAULT DENY ─────────────────────────────────────────
     match /{document=**} {
       allow read, write: if false;

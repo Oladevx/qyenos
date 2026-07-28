@@ -65,6 +65,7 @@ abstract final class QyColors {
   static const Color backgroundDark = Color(0xFF0E0E0B);
 
   // AI / Insight badge
+  static const Color accentGold = Color(0xFFFFD700);
   static const Color aiGold = Color(0xFFFFD700);
   static const Color aiGoldLight = Color(0xFFFFF9C4);
 }

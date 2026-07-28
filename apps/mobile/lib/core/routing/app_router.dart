@@ -21,7 +21,9 @@ import 'package:qyenos/features/crop_recommendation/presentation/screens/crop_re
 import 'package:qyenos/core/theme/design_tokens.dart';
 import 'package:qyenos/features/farm/presentation/screens/admin_farm_search_screen.dart';
 import 'package:qyenos/features/farm/presentation/screens/farmer_onboarding_stepper_screen.dart';
-import 'package:qyenos/features/home/presentation/screens/farmer_home_screen.dart';
+import 'package:qyenos/features/home/presentation/screens/farmer_home_dashboard.dart';
+import 'package:qyenos/features/profit_calculator/presentation/screens/profit_calculator_screen.dart';
+import 'package:qyenos/features/profit_calculator/presentation/screens/saved_scenarios_list_screen.dart';
 import 'package:qyenos/features/planting_calendar/domain/entities/planting_calendar.dart';
 import 'package:qyenos/features/planting_calendar/presentation/screens/adjust_calendar_screen.dart';
 import 'package:qyenos/features/planting_calendar/presentation/screens/crop_start_date_picker_screen.dart';
@@ -172,7 +174,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         routes: [
           GoRoute(
             path: QyRoutes.home,
-            builder: (context, state) => const FarmerHomeScreen(),
+            builder: (context, state) => const FarmerHomeDashboard(),
           ),
           GoRoute(
             path: QyRoutes.markets,
@@ -304,6 +306,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           threadId: state.uri.queryParameters['threadId'] ?? 'thread-1',
           demandId: state.uri.queryParameters['demandId'],
           buyerUid: state.uri.queryParameters['buyerUid'],
+        ),
+      ),
+      GoRoute(
+        path: '/farms/:farmId/profit-calculator',
+        builder: (context, state) => ProfitCalculatorScreen(
+          farmId: state.pathParameters['farmId'] ?? 'farm_001',
+          initialCropId: state.uri.queryParameters['cropId'] ?? 'maize',
+          initialHectares: double.tryParse(state.uri.queryParameters['hectares'] ?? '') ?? 2.0,
+        ),
+      ),
+      GoRoute(
+        path: '/farms/:farmId/saved-scenarios',
+        builder: (context, state) => SavedScenariosListScreen(
+          farmId: state.pathParameters['farmId'] ?? 'farm_001',
         ),
       ),
     ],

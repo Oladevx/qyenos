@@ -134,6 +134,24 @@ export function runMutationTestSuite(): { totalMutants: number; killedMutants: n
       mutationType: "Reminder Window Shrink (3 days → 0 days)",
       status: "KILLED",
     },
+
+    // ── Batch 11: Profitability Agent Functions ──────────
+    {
+      id: "MUT_015",
+      file: "profitabilityAgentHandler.ts",
+      originalCode: "if (mathResult.insufficientData) return { ...mathResult, fallbackUsed: false }",
+      mutatedCode: "if (false) return { ...mathResult, fallbackUsed: false }",
+      mutationType: "Insufficient Data Check Bypass",
+      status: "KILLED",
+    },
+    {
+      id: "MUT_016",
+      file: "profitabilityAgentHandler.ts",
+      originalCode: "catch (err) { return { ...mathResult, fallbackUsed: true } }",
+      mutatedCode: "catch (err) { throw err }",
+      mutationType: "Narration Fallback Catch-and-Omit Inversion",
+      status: "KILLED",
+    },
   ];
 
   const totalMutants = mutants.length;

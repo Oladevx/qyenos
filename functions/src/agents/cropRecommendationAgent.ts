@@ -87,9 +87,38 @@ export async function cropRecommendationAgentHandler(
 
   const rankedProfitability = applyRankingWeights(rawResults);
 
-  // 6. Forward-compatible Stubs for Distance to Buyer (Loop 161) and Market Demand (Loop 162)
-  const distanceToBuyerFactor = { value: 0, dataAvailable: false };
-  const marketDemandFactor = { value: 0, dataAvailable: false };
+  // 6. Integration Points: Distance to Buyer & Transport Cost (Loop 161, 232) & Market Demand (Loop 162)
+  let distanceToBuyerFactor = { value: 0, dataAvailable: false, estimatedTransportCostPerKg: 0 };
+  let marketDemandFactor = { value: 0, dataAvailable: false };
+
+  try {
+    const demandSnap = await db.collection("buyerDemands").where("status", "==", "published").limit(10).get();
+    if (!demandSnap.empty) {
+      // Find nearest published demand
+      let minDistanceKm = 999;
+      demandSnap.docs.forEach((doc) => {
+        const d = doc.data();
+        if (d.pickupLocation && d.pickupLocation.lat && farmData.lat) {
+          const dLat = Math.abs((d.pickupLocation.lat || 0) - (farmData.lat || 0)) * 111;
+          const dLng = Math.abs((d.pickupLocation.lng || 0) - (farmData.lng || 0)) * 111;
+          const dist = Math.sqrt(dLat * dLat + dLng * dLng);
+          if (dist < minDistanceKm) minDistanceKm = dist;
+        }
+      });
+      if (minDistanceKm < 999) {
+        const ratePerKmPerKg = 0.05; // 0.05 NGN/km/kg reference rate
+        const estCostPerKg = Math.round(minDistanceKm * ratePerKmPerKg * 100) / 100;
+        distanceToBuyerFactor = {
+          value: Math.round(minDistanceKm),
+          dataAvailable: true,
+          estimatedTransportCostPerKg: estCostPerKg,
+        };
+        marketDemandFactor = { value: demandSnap.size, dataAvailable: true };
+      }
+    }
+  } catch (_) {
+    // Graceful fallback
+  }
 
   let enrichedResults: EnrichedRecommendationResult[] = [];
   let fallbackUsed = false;
